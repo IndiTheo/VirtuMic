@@ -1,8 +1,8 @@
 ---
 include:
+  - project: 'renovate-bot/renovate-runner'
+    file: '/templates/renovate.gitlab-ci.yml'
   - local: 'ci/renovate.gitlab-ci.yml'
-    rules:
-      - if: '$CI_PIPELINE_SOURCE == "schedule"'
   - local: 'ci/cliff-resolve.gitlab-ci.yml'
   - local: 'ci/keystore.gitlab-ci.yml'
     rules:
