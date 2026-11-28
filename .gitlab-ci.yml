@@ -1,6 +1,9 @@
 ---
 include:
   - local: 'ci/renovate.gitlab-ci.yml'
+    rules:
+      - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  - local: 'ci/cliff-resolve.gitlab-ci.yml'
   - local: 'ci/keystore.gitlab-ci.yml'
     rules:
       - if: '$CI_PIPELINE_SOURCE != "schedule"'
@@ -14,11 +17,7 @@ include:
     rules:
       - if: '$CI_PIPELINE_SOURCE != "schedule"'
   - local: 'ci/sign.gitlab-ci.yml'
-    rules:
-      - if: '$CI_PIPELINE_SOURCE != "schedule"'
   - local: 'ci/release-metadata.gitlab-ci.yml'
-    rules:
-      - if: '$CI_PIPELINE_SOURCE != "schedule"'
 
 variables:
   CI_BASE_IMAGE: "$CI_REGISTRY_IMAGE:latest"
@@ -326,7 +325,7 @@ stage_maven:core:
     - job: bootstrap_metadata
       artifacts: true
   rules:
-    - *skip_on_schedule
+    - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
   before_script:
@@ -360,7 +359,7 @@ stage_maven:service:
     - job: bootstrap_metadata
       artifacts: true
   rules:
-    - *skip_on_schedule
+    - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
   before_script:
@@ -392,7 +391,7 @@ stage_maven:service:
     JRELEASER_GPG_SECRET_KEY: "$GPG_SECRET_KEY"
     JRELEASER_GPG_PASSPHRASE: "$GPG_PASSPHRASE"
   rules:
-    - *skip_on_schedule
+    - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
   before_script:
@@ -556,7 +555,7 @@ preview:core:
   variables:
     COMPONENT: "core"
   rules:
-    - *skip_on_schedule
+    - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes: *core_changes
       when: manual
@@ -570,6 +569,7 @@ preview:service:
   variables:
     COMPONENT: "service"
   rules:
+    - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes: *service_changes
       when: manual
@@ -583,6 +583,7 @@ preview:app:
   variables:
     COMPONENT: "app"
   rules:
+    - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes: *app_changes
       when: manual
@@ -692,7 +693,7 @@ release:core:
     - job: bootstrap_metadata
       artifacts: true
   rules:
-    - *skip_on_schedule
+    - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
 
@@ -706,6 +707,6 @@ release:service:
     - job: bootstrap_metadata
       artifacts: true
   rules:
-    - *skip_on_schedule
+    - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual

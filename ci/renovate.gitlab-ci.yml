@@ -18,7 +18,6 @@ renovate:
       - .bazel-repo-cache/
     policy: pull-push
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
     - if: '$CI_PIPELINE_SOURCE == "web" && $RENOVATE_DRY_RUN'
       variables:
         RENOVATE_BASE_BRANCHES: "$CI_COMMIT_REF_NAME"

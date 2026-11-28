@@ -1,59 +1,6 @@
-# Shared helper function anchors for git-cliff args and semver tag resolution
-.resolve_tag_func: &resolve_tag_func |
-  get_cliff_args() {
-    local COMP="$1"
-    CLIFF_ARGS=(--config ci/cliff.toml --include-path "virtumic-${COMP}/**" --tag-pattern "${COMP}-v[0-9]*")
-  }
-
-  resolve_component_tag() {
-    local COMP="$1"
-    local CURRENT_TAG="${2-$(git tag -l "${COMP}-v*" --sort=-v:refname | head -n 1)}"
-
-    get_cliff_args "$COMP"
-    local TAG_NAME
-    if [ -z "$CURRENT_TAG" ]; then
-      TAG_NAME="${COMP}-v0.1.0"
-      [ -n "${PRE_RELEASE:-}" ] && TAG_NAME="${TAG_NAME}-${PRE_RELEASE}.0"
-    else
-      local BUMPED
-      BUMPED=$(git-cliff "${CLIFF_ARGS[@]}" --bumped-version)
-      if [ -n "${PRE_RELEASE:-}" ]; then
-        local CLEAN_BUMPED="${BUMPED%%-${PRE_RELEASE}*}"
-        local COUNT
-        COUNT=$(git tag -l "${CLEAN_BUMPED}-${PRE_RELEASE}.*" | wc -l)
-        TAG_NAME="${CLEAN_BUMPED}-${PRE_RELEASE}.$COUNT"
-      else
-        TAG_NAME="$BUMPED"
-      fi
-    fi
-    echo "$TAG_NAME"
-  }
-
-
-# Resolve single component metadata
-# Evaluates git-cliff for a single component and exports tag name and next version
-.cliff_resolve:
-  script:
-    - *resolve_tag_func
-    - |
-      TAG_NAME=$(resolve_component_tag "$COMPONENT")
-      NEXT_VERSION="${TAG_NAME#"${COMPONENT}-v"}"
-      get_cliff_args "$COMPONENT"
-      DESCRIPTION=$(git-cliff "${CLIFF_ARGS[@]}" --unreleased --tag "$TAG_NAME")
-
-      if [ -z "$DESCRIPTION" ]; then
-        echo "ERROR: No unreleased changes found for $TAG_NAME ($COMPONENT)." >&2
-        exit 1
-      fi
-
-      NOTES_FILE="dist/release_notes_${COMPONENT}.md"
-      mkdir -p "$(dirname "$NOTES_FILE")"
-      printf '%s\n' "$DESCRIPTION" > "$NOTES_FILE"
-      echo "TAG_NAME=$TAG_NAME" > release.env
-      echo "NEXT_VERSION=$NEXT_VERSION" >> release.env
-
-      export TAG_NAME NEXT_VERSION DESCRIPTION
-
+.skip_on_schedule: &skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
+  - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    when: never
 
 # Helper: Append upstream component dependency versions to release notes
 # Formats latest published tags for core and service into the markdown changelog
@@ -102,11 +49,12 @@ bootstrap_metadata:
     reports:
       dotenv: release.env
   rules:
+    - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   script:
     - eval "$(mise activate bash --quiet)"
-    - *resolve_tag_func
+    - !reference [.resolve_tag_func, script]
     - |
       rm -f release.env
       mkdir -p dist

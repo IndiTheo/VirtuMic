@@ -1,5 +1,6 @@
-include:
-  - local: 'ci/release-metadata.gitlab-ci.yml'
+.skip_on_schedule: &skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
+  - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    when: never
 
 sign:app:
   extends: .release_base
@@ -10,6 +11,7 @@ sign:app:
     SIGSTORE_ID_TOKEN:
       aud: "sigstore"
   rules:
+    - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
   needs:
