@@ -25,6 +25,7 @@ module.exports = {
         'ci',
         // Non-Code Aspects: CI (`ci-*`) - excluded from user-facing release notes & SemVer bumps
         'ci-feat',
+        'ci-revert',
         'ci-fix',
         'ci-perf',
         'ci-refactor',
