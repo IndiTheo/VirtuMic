@@ -8,6 +8,7 @@ renovate:
     RENOVATE_REPOSITORIES: "$CI_PROJECT_PATH"
     MISE_CONFIG_FILE: "ci/build-mise.toml"
     RENOVATE_ALLOWED_COMMANDS: '["^bash ci/sync_bazel_lockfiles\\.sh$"]'
+    LOG_FILE: "renovate-log.ndjson"
   cache:
     key:
       files:
