@@ -9,6 +9,13 @@ renovate:
     RENOVATE_REPOSITORIES: "$CI_PROJECT_PATH"
     MISE_CONFIG_FILE: "ci/build-mise.toml"
     RENOVATE_ALLOWED_COMMANDS: '["^bash ci/sync_bazel_lockfiles\\.sh$"]'
+    # The lockfile sync script writes its logs to CI_PROJECT_DIR so they can be
+    # collected as job artifacts. Renovate only passes a fixed set of environment
+    # variables to post-upgrade commands, so CI_PROJECT_DIR has to be added
+    # explicitly.
+    RENOVATE_CUSTOM_ENV_VARIABLES:
+      value: '{"CI_PROJECT_DIR":"$CI_PROJECT_DIR"}'
+      expand: true
   cache:
     key:
       files:
@@ -43,6 +50,7 @@ renovate:
     when: always
     paths:
       - '$LOG_FILE'
+      - renovate-post-upgrade-logs/
     expire_in: 7 days
 
 renovate-config-validator:
