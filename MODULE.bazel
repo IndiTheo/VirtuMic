@@ -89,7 +89,7 @@ maven.install(
         "androidx.media3:media3-datasource:1.5.1",
         "androidx.media3:media3-session:1.5.1",
         "androidx.media3:media3-extractor:1.5.1",
-        "com.google.guava:guava:33.0.0-android",
+        "com.google.guava:guava:33.7.2-android",
         "androidx.core:core-ktx:1.13.1",
         "androidx.lifecycle:lifecycle-livedata-ktx:2.9.2",
         # TEST
