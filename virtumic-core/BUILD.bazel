@@ -50,10 +50,30 @@ dokka(
     module_name = "virtumic-core",
 )
 
+dokka(
+    name = "javadoc_dir",
+    srcs = glob(["src/main/kotlin/**/*.kt"]),
+    deps = [
+        ":virtumic-core",
+    ],
+    config = ":docs_config",
+    format = "javadoc",
+    module_name = "virtumic-core",
+)
+
 pkg_zip(
     name = "docs",
     srcs = [":docs_dir"],
     out = "virtumic-core-docs.zip",
+)
+
+# Javadoc artifact published to Maven: Dokka's javadoc format produces the
+# element-list/package-list index files that IDEs expect from a javadoc jar.
+pkg_zip(
+    name = "javadoc_jar",
+    srcs = [":javadoc_dir"],
+    out = "virtumic-core-javadoc.jar",
+    strip_prefix = "javadoc_dir",
 )
 
 # Staging mapping for the AAR (reused by future Maven-structured staging targets)
@@ -78,11 +98,16 @@ load("@version//:version.bzl", "VERSION")
 
 
 # Metadata generator producing the .pom file with transitive dependencies
+# no-javadocs: rules_jvm_external generates javadocs with the Java javadoc tool,
+# which fails on Kotlin sources (kotlin-stdlib's module-info.java requires
+# kotlin.stdlib on the module path). Dokka's javadoc format is published instead.
 java_export(
     name = "virtumic-core-maven",
     maven_coordinates = "com.indidevs.android.virtumic:virtumic-core:%s" % VERSION,
     exports = [":virtumic-core"],
     pom_template = "//virtumic-core:pom.tmpl",
+    visibility = ["//visibility:public"],
+    tags = ["no-javadocs"],
 )
 
 # Publication tool for uploading AAR and POM to Maven repositories
@@ -101,14 +126,14 @@ pkg_files(
         ":virtumic-core.aar",
         ":virtumic-core-maven-pom",
         ":virtumic-core-maven-maven-source",
-        ":virtumic-core-maven-docs",
+        ":javadoc_jar",
     ],
     prefix = "com/indidevs/android/virtumic/virtumic-core/%s" % VERSION,
     renames = {
         ":virtumic-core.aar": "virtumic-core-%s.aar" % VERSION,
         ":virtumic-core-maven-pom": "virtumic-core-%s.pom" % VERSION,
         ":virtumic-core-maven-maven-source": "virtumic-core-%s-sources.jar" % VERSION,
-        ":virtumic-core-maven-docs": "virtumic-core-%s-javadoc.jar" % VERSION,
+        ":javadoc_jar": "virtumic-core-%s-javadoc.jar" % VERSION,
     },
 )
 

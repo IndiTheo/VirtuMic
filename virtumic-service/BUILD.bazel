@@ -1,6 +1,8 @@
 load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
 load("@rules_kotlin//kotlin:lint.bzl", "ktlint_test", "ktlint_fix")
 load("@rules_android//rules:rules.bzl", "android_library", "android_binary")
+load("@rules_java//java:defs.bzl", "java_library")
+load("@rules_jvm_external//:defs.bzl", "java_export")
 load("@rules_pkg//pkg:mappings.bzl", "pkg_files")
 load("@rules_pkg//pkg:zip.bzl", "pkg_zip")
 load("@rules_dokka//dokka:defs.bzl", "dokka", "dokka_config")
@@ -37,9 +39,6 @@ kt_android_library(
         "@android//:androidx_media3_media3_session",
         "@android//:androidx_media3_media3_extractor",
         "@android//:com_google_guava_guava",
-        "@android//:androidx_test_runner",
-        "@android//:androidx_test_monitor",
-        "@android//:androidx_test_core",
     ],
     exports_manifest = 1,
     manifest = "src/main/AndroidManifest.xml",
@@ -68,6 +67,26 @@ pkg_zip(
     name = "docs",
     srcs = [":docs_dir"],
     out = "virtumic-service-docs.zip",
+)
+
+dokka(
+    name = "javadoc_dir",
+    srcs = glob(["src/main/kotlin/**/*.kt"]),
+    deps = [
+        ":virtumic-service",
+    ],
+    config = ":docs_config",
+    format = "javadoc",
+    module_name = "virtumic-service",
+)
+
+# Javadoc artifact published to Maven: Dokka's javadoc format produces the
+# element-list/package-list index files that IDEs expect from a javadoc jar.
+pkg_zip(
+    name = "javadoc_jar",
+    srcs = [":javadoc_dir"],
+    out = "virtumic-service-javadoc.jar",
+    strip_prefix = "javadoc_dir",
 )
 
 android_test_suite(
@@ -107,15 +126,48 @@ pkg_zip(
 
 load("@rules_jvm_external//:defs.bzl", "java_export")
 load("@rules_jvm_external//private/rules:maven_publish.bzl", "maven_publish")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files")
+load("@rules_pkg//pkg:zip.bzl", "pkg_zip")
 load("@version//:version.bzl", "VERSION")
 
-
-# Metadata generator producing the .pom file with transitive dependencies
+# Merges service + media3 into virtumic-service-maven-project.jar.
+# Exports with maven coordinates (virtumic-core-maven-lib) are declared as POM
+# dependencies and excluded from the merged jar.
+# no-javadocs: rules_jvm_external generates javadocs with the Java javadoc tool,
+# which fails on Kotlin sources (kotlin-stdlib's module-info.java requires
+# kotlin.stdlib on the module path). Dokka's javadoc format is published instead.
 java_export(
     name = "virtumic-service-maven",
     maven_coordinates = "com.indidevs.android.virtumic:virtumic-service:%s" % VERSION,
-    exports = [":virtumic-service"],
+    exports = [
+        ":virtumic-service",
+        "//virtumic-core:virtumic-core-maven-lib",
+    ],
     pom_template = "//virtumic-service:pom.tmpl",
+    tags = ["no-javadocs"],
+)
+
+# The AAR that gets published: the merged project jar (service + media3 classes)
+# packaged with the service manifest as classes.jar.
+# Bazel's android_library only ever puts a target's own compiled sources into
+# classes.jar, so the AAR is assembled from the java_export project jar.
+pkg_files(
+    name = "aar_payload",
+    srcs = [
+        ":virtumic-service-maven",
+        "src/main/AndroidManifest.xml",
+    ],
+    renames = {
+        ":virtumic-service-maven": "classes.jar",
+    },
+    visibility = ["//visibility:public"],
+)
+
+pkg_zip(
+    name = "virtumic-service-bundled-aar",
+    out = "virtumic-service-bundled.aar",
+    srcs = [":aar_payload"],
+    visibility = ["//visibility:public"],
 )
 
 # Publication tool for uploading AAR and POM to Maven repositories
@@ -123,7 +175,7 @@ java_export(
 maven_publish(
     name = "publish",
     coordinates = "com.indidevs.android.virtumic:virtumic-service:%s" % VERSION,
-    artifact = ":virtumic-service.aar",
+    artifact = ":virtumic-service-bundled-aar",
     pom = ":virtumic-service-maven-pom",
 )
 
@@ -131,17 +183,17 @@ maven_publish(
 pkg_files(
     name = "staging_files",
     srcs = [
-        ":virtumic-service.aar",
+        ":virtumic-service-bundled-aar",
         ":virtumic-service-maven-pom",
         ":virtumic-service-maven-maven-source",
-        ":virtumic-service-maven-docs",
+        ":javadoc_jar",
     ],
     prefix = "com/indidevs/android/virtumic/virtumic-service/%s" % VERSION,
     renames = {
-        ":virtumic-service.aar": "virtumic-service-%s.aar" % VERSION,
+        ":virtumic-service-bundled-aar": "virtumic-service-%s.aar" % VERSION,
         ":virtumic-service-maven-pom": "virtumic-service-%s.pom" % VERSION,
         ":virtumic-service-maven-maven-source": "virtumic-service-%s-sources.jar" % VERSION,
-        ":virtumic-service-maven-docs": "virtumic-service-%s-javadoc.jar" % VERSION,
+        ":javadoc_jar": "virtumic-service-%s-javadoc.jar" % VERSION,
     },
 )
 
