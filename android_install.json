@@ -39,7 +39,7 @@
     "com.github.alorma.compose-settings:ui-tiles-android": 736106311,
     "com.google.guava:guava": -1850021536,
     "com.indidevs.android:adbeesh": 789085320,
-    "com.indidevs.android:shellom": -336575636,
+    "com.indidevs.android:shellom": -2144030099,
     "dev.rikka.shizuku:api": 65226887,
     "dev.rikka.shizuku:provider": -1366823084,
     "io.mockk:mockk-jvm": 1342479292,
@@ -199,7 +199,7 @@
     "com.google.testparameterinjector:test-parameter-injector": 1926198670,
     "com.ibm.icu:icu4j": -2015640546,
     "com.indidevs.android:adbeesh:aar": -878102859,
-    "com.indidevs.android:shellom:aar": -1436967529,
+    "com.indidevs.android:shellom:aar": -619641873,
     "com.squareup.okio:okio": 1553195528,
     "com.squareup.okio:okio-jvm": 853016514,
     "dev.rikka.shizuku:aidl:aar": -335269107,
@@ -1180,9 +1180,9 @@
     },
     "com.indidevs.android:shellom:aar": {
       "shasums": {
-        "jar": "17395d98a39d2ce93c1a2efaf2abac2608eb3456921ab519ee1e04eac60f430c"
+        "jar": "e1b9019e8c81d4fcd8d75c3d7710dd748f5532dbeef7e808bfed36110349a887"
       },
-      "version": "0.2.0-beta-1"
+      "version": "0.2.0-beta-2"
     },
     "com.squareup.okio:okio": {
       "shasums": {
