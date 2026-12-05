@@ -56,14 +56,18 @@ renovate:
 renovate-config-validator:
   stage: validate
   image: ghcr.io/renovatebot/renovate:45
+  variables:
+    LOG_FILE: "/tmp/renovate-config-validator.log"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - renovate.json
         - MODULE.bazel
+        - ci/renovate.gitlab-ci.yml
     - if: '$CI_PIPELINE_SOURCE == "web"'
       changes:
         - renovate.json
         - MODULE.bazel
+        - ci/renovate.gitlab-ci.yml
   script:
     - renovate-config-validator
