@@ -19,6 +19,8 @@
           UP_TAG=$(git tag -l "${UP_COMP}-v*" --sort=-v:refname | head -n 1)
           if [ -n "$UP_TAG" ]; then
             UP_VER="${UP_TAG#"${UP_COMP}-v"}"
+            # Fail fast if version extraction failed (tag format unexpected)
+            [ -n "$UP_VER" ] || { echo "ERROR: Failed to extract version from tag '$UP_TAG' for component '$UP_COMP'" >&2; exit 1; }
             UP_NAME="$(tr '[:lower:]' '[:upper:]' <<< ${UP_COMP:0:1})${UP_COMP:1}"
             DEPS_TEXT="${DEPS_TEXT}\n- **VirtuMic ${UP_NAME}**: \`${UP_VER}\` (\`${UP_TAG}\`)"
           fi
@@ -73,7 +75,7 @@ bootstrap_metadata:
         NEXT_VER="${TAG_NAME#"${COMP}-v"}"
 
         declare "${COMP_UPPER}_CURRENT_TAG=$CURRENT_TAG"
-        declare "${COMP_UPPER}_CURRENT_VER=$CURRENT_VER"
+        declare "${COMP_UPPER}_CURRENT_VERSION=$CURRENT_VER"
         declare "${COMP_UPPER}_NEXT_TAG_NAME=$TAG_NAME"
         declare "${COMP_UPPER}_NEXT_VER=$NEXT_VER"
 
@@ -110,6 +112,8 @@ bootstrap_metadata:
 
             if [ -n "$UP_TAG" ]; then
               UP_NAME="$(tr '[:lower:]' '[:upper:]' <<< ${UP_COMP:0:1})${UP_COMP:1}"
+              # Fail fast if version extraction failed (tag format unexpected)
+              [ -n "$UP_VER" ] || { echo "ERROR: Failed to extract version from tag '$UP_TAG' for component '$UP_COMP'" >&2; exit 1; }
               DEPS_TEXT="${DEPS_TEXT}\n- **VirtuMic ${UP_NAME}**: \`${UP_VER}\` (\`${UP_TAG}\`)"
             fi
           done
