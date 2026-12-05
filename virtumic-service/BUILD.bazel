@@ -108,6 +108,32 @@ android_test_suite(
     ],
 )
 
+# Tests the service against the published, pinned virtumic-core artifact instead
+# of the tip-of-tree core sources. Verifies that the pinned version still provides
+# every core API the service uses, and that core's behavior at the pinned version
+# satisfies the service's expectations.
+#
+# Tagged "pinned-unit" rather than "unit" so it runs under a plain `bazel test
+# //...` but is skipped by `--test_tag_filters=unit`, which stays on tip-of-tree.
+android_test_suite(
+    name = "virtumic_service_tests_pinned_core",
+    srcs = glob(["src/test/kotlin/**/*Test.kt"]),
+    custom_package = "com.indidevs.virtumic.service.test",
+    manifest = "src/main/AndroidManifest.xml",
+    associates = [":virtumic-service"],
+    tags = ["pinned-unit", "robolectric"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@pinned_core//:com_indidevs_android_virtumic_virtumic_core",
+        "@android//:junit_junit",
+        "@android//:org_robolectric_robolectric",
+        "@android//:androidx_test_core",
+        "@android//:androidx_test_runner",
+        "@android//:androidx_test_ext_junit",
+        "@android//:androidx_media3_media3_common",
+    ],
+)
+
 # Staging mapping for the AAR (reused by future Maven-structured staging targets)
 pkg_files(
     name = "dist_flat_files",
@@ -128,20 +154,22 @@ load("@rules_jvm_external//:defs.bzl", "java_export")
 load("@rules_jvm_external//private/rules:maven_publish.bzl", "maven_publish")
 load("@rules_pkg//pkg:mappings.bzl", "pkg_files")
 load("@rules_pkg//pkg:zip.bzl", "pkg_zip")
-load("@version//:version.bzl", "VERSION")
+load("@versions//:versions.bzl", "CORE_DEPENDENCY_VERSION", "PUBLISHED_VERSION")
 
 # Merges service + media3 into virtumic-service-maven-project.jar.
-# Exports with maven coordinates (virtumic-core-maven-lib) are declared as POM
-# dependencies and excluded from the merged jar.
+# Exports with maven coordinates (virtumic-core-maven-pinned) are declared as
+# POM dependencies and excluded from the merged jar. The pinned export carries
+# CORE_DEPENDENCY_VERSION, so the POM depends on the pinned virtumic-core
+# version rather than the version core is currently being published under.
 # no-javadocs: rules_jvm_external generates javadocs with the Java javadoc tool,
 # which fails on Kotlin sources (kotlin-stdlib's module-info.java requires
 # kotlin.stdlib on the module path). Dokka's javadoc format is published instead.
 java_export(
     name = "virtumic-service-maven",
-    maven_coordinates = "com.indidevs.android.virtumic:virtumic-service:%s" % VERSION,
+    maven_coordinates = "com.indidevs.android.virtumic:virtumic-service:%s" % PUBLISHED_VERSION,
     exports = [
         ":virtumic-service",
-        "//virtumic-core:virtumic-core-maven-lib",
+        "//virtumic-core:virtumic-core-maven-pinned",
     ],
     pom_template = "//virtumic-service:pom.tmpl",
     tags = ["no-javadocs"],
@@ -174,7 +202,7 @@ pkg_zip(
 # Usage: bazel run --config=ci //virtumic-service:publish
 maven_publish(
     name = "publish",
-    coordinates = "com.indidevs.android.virtumic:virtumic-service:%s" % VERSION,
+    coordinates = "com.indidevs.android.virtumic:virtumic-service:%s" % PUBLISHED_VERSION,
     artifact = ":virtumic-service-bundled-aar",
     pom = ":virtumic-service-maven-pom",
 )
@@ -188,12 +216,12 @@ pkg_files(
         ":virtumic-service-maven-maven-source",
         ":javadoc_jar",
     ],
-    prefix = "com/indidevs/android/virtumic/virtumic-service/%s" % VERSION,
+    prefix = "com/indidevs/android/virtumic/virtumic-service/%s" % PUBLISHED_VERSION,
     renames = {
-        ":virtumic-service-bundled-aar": "virtumic-service-%s.aar" % VERSION,
-        ":virtumic-service-maven-pom": "virtumic-service-%s.pom" % VERSION,
-        ":virtumic-service-maven-maven-source": "virtumic-service-%s-sources.jar" % VERSION,
-        ":javadoc_jar": "virtumic-service-%s-javadoc.jar" % VERSION,
+        ":virtumic-service-bundled-aar": "virtumic-service-%s.aar" % PUBLISHED_VERSION,
+        ":virtumic-service-maven-pom": "virtumic-service-%s.pom" % PUBLISHED_VERSION,
+        ":virtumic-service-maven-maven-source": "virtumic-service-%s-sources.jar" % PUBLISHED_VERSION,
+        ":javadoc_jar": "virtumic-service-%s-javadoc.jar" % PUBLISHED_VERSION,
     },
 )
 

@@ -1,4 +1,4 @@
 exports_files([
-    "version.bzl",
+    "versions.bzl",
     "module_prop.bzl",
 ])

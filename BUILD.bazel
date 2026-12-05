@@ -3,7 +3,7 @@ load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
 load("@rules_pkg//pkg:mappings.bzl", "pkg_files")
 load("@rules_pkg//pkg:zip.bzl", "pkg_zip")
 load("//tools:module_prop.bzl", "module_prop", "version_code_file")
-load("@version//:version.bzl", "VERSION")
+load("@versions//:versions.bzl", "PUBLISHED_VERSION")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -15,13 +15,13 @@ exports_files([
 module_prop(
     name = "generate_module_prop",
     template = "systemless-overlay-module/module.prop.tmpl",
-    version = VERSION,
+    version = PUBLISHED_VERSION,
     out = "systemless-overlay-module/module.prop",
 )
 
 version_code_file(
     name = "generate_version_code",
-    version = VERSION,
+    version = PUBLISHED_VERSION,
     out = "version_code.txt",
 )
 

@@ -363,15 +363,17 @@
   },
   "selectedYankedVersions": {},
   "moduleExtensions": {
-    "//tools:version.bzl%version_extension": {
+    "//tools:versions.bzl%versions_extension": {
       "general": {
-        "bzlTransitiveDigest": "E+FZJhsRObTDY4ejmwH0txxjnKsYDiRpCDGZvDUF184=",
-        "usagesDigest": "DSAgg8tb1yiTvNeuMubd0NYHGu+gPR8mbXdIf1gpg18=",
+        "bzlTransitiveDigest": "Pou+Iqbxo7jnPnbJJgab4IYcKlNUJwW7/NZ9dhALNQ0=",
+        "usagesDigest": "v8kfdSh56ZmYHntRT19rhHN4ZhGiojUIItarCEY1mpA=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
-          "version": {
-            "repoRuleId": "@@//tools:version.bzl%version_from_env",
-            "attributes": {}
+          "versions": {
+            "repoRuleId": "@@//tools:versions.bzl%versions_repo",
+            "attributes": {
+              "core_dependency_version": "0.1.0-alpha.0"
+            }
           }
         }
       }

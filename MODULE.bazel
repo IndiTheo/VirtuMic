@@ -47,9 +47,23 @@ use_repo(android_sdk_repository_extension, "androidsdk")
 
 register_toolchains("//tools/sdk_proxy:full_aosp_sdk_toolchain")
 
-# Dynamic version extension
-version = use_extension("//tools:version.bzl", "version_extension")
-use_repo(version, "version")
+# Version of virtumic-core that virtumic-service depends on.
+#
+# This is the version the virtumic-service POM declares as its dependency on
+# virtumic-core. It is pinned to the oldest published core version that
+# provides every core API the service uses. Bump it only when the service starts using a core
+# API that the pinned version does not provide, and only to a version that is
+# already published.
+#
+# This is the only place in the repository where the pinned version is written.
+# It is passed to the versions extension below, which generates
+# @versions//:versions.bzl for the BUILD files to read.
+VIRTUMIC_CORE_DEPENDENCY_VERSION = "0.1.0-alpha.0"
+
+# Dynamic versions extension
+versions = use_extension("//tools:versions.bzl", "versions_extension")
+versions.core_dependency_version(version = VIRTUMIC_CORE_DEPENDENCY_VERSION)
+use_repo(versions, "versions")
 
 
 maven.install(
@@ -179,4 +193,20 @@ maven.install(
     repin_instructions = "!!! Run 'REPIN=1 bazel run @unpinned_framework//:pin' to update the lockfile !!!",
 )
 
-use_repo(maven, "android", "unpinned_android", "kotlin", "unpinned_kotlin", "security", "unpinned_security", "framework", "unpinned_framework")
+maven.install(
+    name = "pinned_core",
+    fetch_sources = False,
+    artifacts = [
+        "com.indidevs.android.virtumic:virtumic-core:" + VIRTUMIC_CORE_DEPENDENCY_VERSION,
+    ],
+    repositories = [
+        "https://repo1.maven.org/maven2",
+    ],
+    fail_on_missing_checksum = False,
+    version_conflict_policy = "pinned",
+    lock_file = "//:pinned_core_install.json",
+    fail_if_repin_required = True,
+    repin_instructions = "!!! Run 'REPIN=1 bazel run @unpinned_pinned_core//:pin' to update the lockfile !!!",
+)
+
+use_repo(maven, "android", "unpinned_android", "kotlin", "unpinned_kotlin", "security", "unpinned_security", "framework", "unpinned_framework", "pinned_core", "unpinned_pinned_core")
