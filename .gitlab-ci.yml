@@ -16,6 +16,9 @@ include:
   - local: 'ci/lint.gitlab-ci.yml'
     rules:
       - if: '$CI_PIPELINE_SOURCE != "schedule"'
+  - local: 'ci/test.gitlab-ci.yml'
+    rules:
+      - if: '$CI_PIPELINE_SOURCE != "schedule"'
   - local: 'ci/sign.gitlab-ci.yml'
   - local: 'ci/release-metadata.gitlab-ci.yml'
 
@@ -35,7 +38,7 @@ workflow:
 
 stages:
   - infra
-  - lint
+  - validate
   - bootstrap
   - build
   - docs

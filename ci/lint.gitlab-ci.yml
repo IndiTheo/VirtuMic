@@ -8,7 +8,7 @@
 
 code_lint:
   extends: .bazel_cache
-  stage: lint
+  stage: validate
   image: $CI_BASE_IMAGE
   variables:
     BAZEL_CACHE_POLICY: "pull"
@@ -22,7 +22,7 @@ code_lint:
       changes: *lint_changes
 
 commit_lint:
-  stage: lint
+  stage: validate
   image: node:alpine
   cache:
     key:

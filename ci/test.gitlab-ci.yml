@@ -1,0 +1,25 @@
+---
+
+.test_changes: &test_changes
+  - "**/src/**/*"
+  - "**/{BUILD,BUILD.bazel}"
+  - "**/MODULE.bazel"
+  - "tools/**/*"
+  - "ci/test.gitlab-ci.yml"
+
+unit_tests:
+  extends: .bazel_cache
+  tags:
+    - saas-linux-medium-amd64
+  stage: validate
+  image: $CI_BASE_IMAGE
+  variables:
+    BAZEL_CACHE_POLICY: "pull"
+  script:
+    - eval "$(mise activate bash --quiet)"
+    - bazel test --config=ci //... --test_tag_filters=unit
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes: *test_changes
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: *test_changes

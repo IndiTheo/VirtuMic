@@ -54,7 +54,7 @@ renovate:
     expire_in: 7 days
 
 renovate-config-validator:
-  stage: lint
+  stage: validate
   image: ghcr.io/renovatebot/renovate:45
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
