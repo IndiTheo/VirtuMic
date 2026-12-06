@@ -25,7 +25,9 @@
             COUNT=$(git tag -l "${CLEAN_BUMPED}-${PRE_RELEASE}.*" | wc -l)
             TAG_NAME="${CLEAN_BUMPED}-${PRE_RELEASE}.$COUNT"
           else
-            TAG_NAME="$BUMPED"
+            # git-cliff propagates the current tag's pre-release suffix.
+            # A stable release is the default, so drop the suffix.
+            TAG_NAME=$(echo "$BUMPED" | sed -E "s/-[^.]*\.[0-9]*$//")
           fi
         fi
         echo "$TAG_NAME"
