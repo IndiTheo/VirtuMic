@@ -19,15 +19,17 @@
         else
           local BUMPED
           BUMPED=$(git-cliff "${CLIFF_ARGS[@]}" --bumped-version)
+          # git-cliff propagates the current tag's pre-release suffix.
+          # Drop everything from the first '-' in the version so the
+          # base is always the stable one (also cleanses double suffixes).
+          local BASE_VERSION="${BUMPED#"${COMP}-v"}"
+          local BASE="${COMP}-v${BASE_VERSION%%-*}"
           if [ -n "${PRE_RELEASE:-}" ]; then
-            local CLEAN_BUMPED="${BUMPED%%-${PRE_RELEASE}*}"
             local COUNT
-            COUNT=$(git tag -l "${CLEAN_BUMPED}-${PRE_RELEASE}.*" | wc -l)
-            TAG_NAME="${CLEAN_BUMPED}-${PRE_RELEASE}.$COUNT"
+            COUNT=$(git tag -l "${BASE}-${PRE_RELEASE}.*" | wc -l)
+            TAG_NAME="${BASE}-${PRE_RELEASE}.$COUNT"
           else
-            # git-cliff propagates the current tag's pre-release suffix.
-            # A stable release is the default, so drop the suffix.
-            TAG_NAME=$(echo "$BUMPED" | sed -E "s/-[^.]*\.[0-9]*$//")
+            TAG_NAME="$BASE"
           fi
         fi
         echo "$TAG_NAME"
