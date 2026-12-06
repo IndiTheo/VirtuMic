@@ -7,6 +7,20 @@
         CLIFF_ARGS=(--config ci/cliff.toml --include-path "virtumic-${COMP}/**" --tag-pattern "${COMP}-v[0-9]*")
       }
 
+      # Compute the base tag for changelog computation on stable releases.
+      # Returns the last stable tag (no pre-release suffix), or empty if none.
+      get_changelog_base() {
+        local COMP="$1" tag base_version
+        for tag in $(git tag -l "${COMP}-v*" --sort=-v:refname); do
+          base_version="${tag#"${COMP}-v"}"
+          if [[ "$base_version" != *-* ]]; then
+            echo "$tag"
+            return
+          fi
+        done
+        echo ""
+      }
+
       resolve_component_tag() {
         local COMP="$1"
         local CURRENT_TAG="${2-$(git tag -l "${COMP}-v*" --sort=-v:refname | head -n 1)}"
@@ -45,7 +59,16 @@
       TAG_NAME=$(resolve_component_tag "$COMPONENT")
       NEXT_VERSION="${TAG_NAME#"${COMPONENT}-v"}"
       get_cliff_args "$COMPONENT"
-      DESCRIPTION=$(git-cliff "${CLIFF_ARGS[@]}" --unreleased --tag "$TAG_NAME")
+      # Compute changelog range: pre-release uses --unreleased,
+      # stable uses ${LAST_STABLE}..HEAD, fallback to --unreleased if no stable tag.
+      CLIFF_RANGE=(--unreleased)
+      if [ -z "${PRE_RELEASE:-}" ]; then
+        CHANGELOG_BASE=$(get_changelog_base "$COMPONENT")
+        if [ -n "$CHANGELOG_BASE" ]; then
+          CLIFF_RANGE=("${CHANGELOG_BASE}..HEAD")
+        fi
+      fi
+      DESCRIPTION=$(git-cliff "${CLIFF_ARGS[@]}" "${CLIFF_RANGE[@]}" --tag "$TAG_NAME")
 
       if [ -z "$DESCRIPTION" ]; then
         echo "ERROR: No unreleased changes found for $TAG_NAME ($COMPONENT)." >&2
