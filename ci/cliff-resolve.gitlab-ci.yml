@@ -26,6 +26,7 @@
         local CURRENT_TAG="${2-$(git tag -l "${COMP}-v*" --sort=-v:refname | head -n 1)}"
 
         get_cliff_args "$COMP"
+        add_extra_include_paths "$COMP"
         local TAG_NAME
         if [ -z "$CURRENT_TAG" ]; then
           TAG_NAME="${COMP}-v0.1.0"
@@ -49,6 +50,35 @@
         echo "$TAG_NAME"
       }
 
+      # Add component-specific extra include paths (e.g., overlay module for app)
+      add_extra_include_paths() {
+        local COMP="$1"
+        if [ "$COMP" = "app" ]; then
+          CLIFF_ARGS+=(--include-path "systemless-overlay-module/**" --include-path ".gitlab-ci*" --include-path "ci/**/.gitlab-ci*")
+        fi
+      }
+
+      # Compute CLIFF_RANGE for git-cliff invocation.
+      # Pre-release: latest_tag..HEAD; stable: last_stable_tag..HEAD; no tags: --unreleased.
+      get_cliff_range() {
+        local COMP="$1" IS_PRE_RELEASE="${2-}" CHANGELOG_BASE
+        CLIFF_RANGE=(--unreleased)
+        CHANGELOG_BASE=$(get_changelog_base "$COMP" "${IS_PRE_RELEASE}")
+        if [ -n "$CHANGELOG_BASE" ]; then
+          CLIFF_RANGE=("${CHANGELOG_BASE}..HEAD")
+        fi
+      }
+
+      # Generate changelog for a component given its tag name.
+      # Outputs DESCRIPTION variable.
+      generate_changelog() {
+        local COMP="$1" TAG_NAME="$2"
+        get_cliff_args "$COMP"
+        add_extra_include_paths "$COMP"
+        get_cliff_range "$COMP" "${PRE_RELEASE:-}"
+        DESCRIPTION=$(git-cliff "${CLIFF_ARGS[@]}" "${CLIFF_RANGE[@]}" --tag "$TAG_NAME" 2>/dev/null || echo "Release $TAG_NAME")
+      }
+
 
 # Resolve single component metadata
 # Evaluates git-cliff for a single component and exports tag name and next version
@@ -58,17 +88,7 @@
     - |
       TAG_NAME=$(resolve_component_tag "$COMPONENT")
       NEXT_VERSION="${TAG_NAME#"${COMPONENT}-v"}"
-      get_cliff_args "$COMPONENT"
-      # Compute changelog range: pre-release uses --unreleased,
-      # stable uses ${LAST_STABLE}..HEAD, fallback to --unreleased if no stable tag.
-      CLIFF_RANGE=(--unreleased)
-      if [ -z "${PRE_RELEASE:-}" ]; then
-        CHANGELOG_BASE=$(get_changelog_base "$COMPONENT")
-        if [ -n "$CHANGELOG_BASE" ]; then
-          CLIFF_RANGE=("${CHANGELOG_BASE}..HEAD")
-        fi
-      fi
-      DESCRIPTION=$(git-cliff "${CLIFF_ARGS[@]}" "${CLIFF_RANGE[@]}" --tag "$TAG_NAME")
+      generate_changelog "$COMPONENT" "$TAG_NAME"
 
       if [ -z "$DESCRIPTION" ]; then
         echo "ERROR: No unreleased changes found for $TAG_NAME ($COMPONENT)." >&2

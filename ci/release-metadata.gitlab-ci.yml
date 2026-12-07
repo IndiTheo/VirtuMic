@@ -92,17 +92,7 @@ bootstrap_metadata:
         TAG_VAR="${COMP_UPPER}_NEXT_TAG_NAME"
         TAG_NAME="${!TAG_VAR}"
 
-        get_cliff_args "$COMP"
-        # Compute changelog range: pre-release uses --unreleased,
-        # stable uses ${LAST_STABLE}..HEAD, fallback to --unreleased if no stable tag.
-        CLIFF_RANGE=(--unreleased)
-        if [ -z "${PRE_RELEASE:-}" ]; then
-          CHANGELOG_BASE=$(get_changelog_base "$COMP")
-          if [ -n "$CHANGELOG_BASE" ]; then
-            CLIFF_RANGE=("${CHANGELOG_BASE}..HEAD")
-          fi
-        fi
-        DESCRIPTION=$(git-cliff "${CLIFF_ARGS[@]}" "${CLIFF_RANGE[@]}" --tag "$TAG_NAME" 2>/dev/null || echo "Release $TAG_NAME")
+        generate_changelog "$COMP" "$TAG_NAME"
 
         UPSTREAM_DEPS=()
         case "$COMP" in
