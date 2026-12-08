@@ -375,6 +375,7 @@ stage_maven:service:
     - *resolve_component_version
     - export VERSION="$NEXT_VERSION"
     - '[ -n "$VERSION" ] || { echo "ERROR: VERSION is empty for service!" >&2; exit 1; }'
+    - bazel test --config=ci "//virtumic-app:virtumic_app_tests_pinned_core"
     - bazel build --config=ci "//virtumic-service:dist_maven"
     - rm -rf "${JRELEASER_STAGING_REPOSITORY}" && mkdir -p "${JRELEASER_STAGING_REPOSITORY}"
     - unzip -o "bazel-bin/virtumic-service/dist_maven.zip" -d "${JRELEASER_STAGING_REPOSITORY}"
@@ -467,8 +468,12 @@ publish_maven:service:
 # --- RELEASE JOBS ---
 
 .preview_component_base:
-  extends: .release_base
   stage: preview
+  image: $CI_RELEASE_IMAGE
+  variables:
+    GIT_DEPTH: 0
+    GIT_STRATEGY: clone
+    MISE_CONFIG_FILE: "ci/release-mise.toml"
   needs: []
   cache: []
   script:
@@ -484,10 +489,20 @@ publish_maven:service:
         git commit -m "$CI_MERGE_REQUEST_TITLE"
       fi
     - !reference [.cliff_resolve, script]
+    - |
+      NOTES_FILE="dist/release_notes_${COMPONENT}.md"
+      mkdir -p "$(dirname "$NOTES_FILE")"
+      printf '%s\n' "$DESCRIPTION" > "$NOTES_FILE"
     - 'echo "Preview: Next tag for virtumic-$COMPONENT is $TAG_NAME (version $NEXT_VERSION)"'
     - echo "--- Changelog Preview ---"
     - printf '%s\n' "$DESCRIPTION"
     - echo "--- Changelog Preview End ---"
+  rules:
+    - *skip_on_schedule
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
 
 
 

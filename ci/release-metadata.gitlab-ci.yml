@@ -61,47 +61,7 @@ bootstrap_metadata:
         TAG_NAME="${!TAG_VAR}"
 
         generate_changelog "$COMP" "$TAG_NAME"
-
-        UPSTREAM_DEPS=()
-        TIP_OF_HEAD=false
-        case "$COMP" in
-          service) UPSTREAM_DEPS=("core") ;;
-          # The app is a leaf artifact built from the monorepo tip, so it
-          # carries every upstream change published so far plus unreleased
-          # work. State a lower bound instead of an exact version.
-          app)     UPSTREAM_DEPS=("core" "service"); TIP_OF_HEAD=true ;;
-        esac
-
-        if [ ${#UPSTREAM_DEPS[@]} -gt 0 ]; then
-          DEPS_TEXT=""
-          for UP_COMP in "${UPSTREAM_DEPS[@]}"; do
-            UP_UPPER=$(echo "$UP_COMP" | tr '[:lower:]' '[:upper:]')
-            UP_TAG_VAR="${UP_UPPER}_CURRENT_TAG"
-            UP_VER_VAR="${UP_UPPER}_CURRENT_VERSION"
-            UP_TAG="${!UP_TAG_VAR}"
-            UP_VER="${!UP_VER_VAR}"
-
-            if [ -n "$UP_TAG" ]; then
-              UP_NAME="$(tr '[:lower:]' '[:upper:]' <<< ${UP_COMP:0:1})${UP_COMP:1}"
-              # Fail fast if version extraction failed (tag format unexpected)
-              [ -n "$UP_VER" ] || { echo "ERROR: Failed to extract version from tag '$UP_TAG' for component '$UP_COMP'" >&2; exit 1; }
-              if [ "$TIP_OF_HEAD" = "true" ]; then
-                DEPS_TEXT="${DEPS_TEXT}\nVirtuMic ${UP_NAME} >= ${UP_VER};"
-              else
-                DEPS_TEXT="${DEPS_TEXT}\n- **VirtuMic ${UP_NAME}**: \`${UP_VER}\` (\`${UP_TAG}\`)"
-              fi
-            fi
-          done
-
-          if [ -n "$DEPS_TEXT" ]; then
-            if [ "$TIP_OF_HEAD" = "true" ]; then
-              DEPS_TEXT="${DEPS_TEXT%;}"
-              HEAD_SHA=$(git rev-parse --short HEAD)
-              DEPS_TEXT="$(printf '\n\nBuilt against the tip-of-head monorepo at commit `%s`;' "$HEAD_SHA")${DEPS_TEXT}"
-            fi
-            DESCRIPTION="${DESCRIPTION}$(printf '\n\n#### Upstream Dependencies%b' "$DEPS_TEXT")"
-          fi
-        fi
+        append_upstream_deps "$COMP"
 
         NOTES_FILE="dist/release_notes_${COMP}.md"
         printf '%s\n' "$DESCRIPTION" > "$NOTES_FILE"
