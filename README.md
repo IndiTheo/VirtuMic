@@ -47,7 +47,7 @@ as a live microphone feed.
 
 > [!CAUTION]
 > Security audit and hardening of the VirtuMic app hasn't been performed yet,
-> it's possible that other apps can connected to the Media3 service
+> it's possible that other apps can connect to the Media3 service
 > and interfere with the app's operations. Use at your own risk.
 
 > [!NOTE]
