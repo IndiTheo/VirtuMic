@@ -676,6 +676,68 @@ release:github:app:
     - job: sign:app
       artifacts: true
 
+republish:github:app:
+  extends: .release_base
+  stage: release
+  resource_group: "release-app"
+  variables:
+    COMPONENT: "app"
+  needs: []
+  cache: []
+  rules:
+    - *skip_on_schedule
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  script:
+    - eval "$(mise activate bash --quiet)"
+    - |
+      if [ -z "${GH_TOKEN:-}" ] || [ -z "${GITHUB_REPOSITORY:-}" ]; then
+        echo "ERROR: GH_TOKEN or GITHUB_REPOSITORY variable is missing!"
+        exit 1
+      fi
+
+      TAG_NAME=$(git tag -l "app-v*" --sort=-v:refname | head -n 1)
+      [ -n "$TAG_NAME" ] || { echo "ERROR: No existing app tag found!" >&2; exit 1; }
+      NEXT_VERSION="${TAG_NAME#app-v}"
+
+      echo "Republishing existing release $TAG_NAME (version $NEXT_VERSION) to GitHub (${GITHUB_REPOSITORY})..."
+
+      RELEASE_JSON=$(curl --fail --silent --show-error --header "JOB-TOKEN: ${CI_JOB_TOKEN}" "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/releases/${TAG_NAME}")
+      TAG_TITLE=$(printf '%s' "$RELEASE_JSON" | jq -r '.name')
+      mkdir -p dist
+      printf '%s' "$RELEASE_JSON" | jq -r '.description' > dist/release_notes_app.md
+
+      PKG_BASE_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/virtumic-app/${NEXT_VERSION}"
+      for FILE in virtumic-full.apk virtumic-arm64.apk virtumic-x86_64.apk virtumic-privilege-extension.zip; do
+        curl --fail --silent --show-error --retry 3 --retry-all-errors --header "JOB-TOKEN: ${CI_JOB_TOKEN}" -o "dist/$FILE" "${PKG_BASE_URL}/$FILE"
+      done
+      for FILE in checksums.txt checksums.txt.asc checksums.txt.bundle module_update.json; do
+        curl --silent --show-error --retry 3 --retry-all-errors --header "JOB-TOKEN: ${CI_JOB_TOKEN}" -o "dist/$FILE" "${PKG_BASE_URL}/$FILE" || true
+      done
+
+      FILES_TO_UPLOAD=""
+      ASSETS="dist/virtumic-full.apk dist/virtumic-arm64.apk dist/virtumic-x86_64.apk dist/virtumic-privilege-extension.zip dist/checksums.txt dist/checksums.txt.asc dist/checksums.txt.bundle dist/module_update.json"
+      for FILE in $ASSETS; do
+        if [ -f "$FILE" ]; then
+          FILES_TO_UPLOAD="$FILES_TO_UPLOAD $FILE"
+        fi
+      done
+      [ -n "$FILES_TO_UPLOAD" ] || { echo "ERROR: No release assets downloaded for app GitHub draft!" >&2; exit 1; }
+
+      if GH_TOKEN="${GH_TOKEN}" gh release view "$TAG_NAME" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+        echo "Deleting existing GitHub release $TAG_NAME (tag is kept)..."
+        GH_TOKEN="${GH_TOKEN}" gh release delete "$TAG_NAME" --repo "${GITHUB_REPOSITORY}" --yes
+      fi
+
+      GH_TOKEN="${GH_TOKEN}" gh release create "$TAG_NAME" \
+        $FILES_TO_UPLOAD \
+        --draft \
+        --title "$TAG_TITLE" \
+        --notes-file dist/release_notes_app.md \
+        --repo "${GITHUB_REPOSITORY}"
+
+      echo "Successfully republished draft release $TAG_NAME to GitHub (${GITHUB_REPOSITORY})!"
+
 release:github:core:
   extends: .release_github_base
   variables:

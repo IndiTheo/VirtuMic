@@ -7,22 +7,11 @@
         CLIFF_ARGS=(--config ci/cliff.toml --include-path "virtumic-${COMP}/**" --tag-pattern "${COMP}-v[0-9]*")
       }
 
-      # Compute the base tag for changelog computation.
-      # Pre-release: latest tag overall. Stable: last stable tag.
-      # Optional 3rd arg EXCLUDE_TAG: only consider tags sorted below it
-      # (used on NO_TAG_BUMP re-release to find the reused tag's base).
+      # Compute the base tag for changelog computation on stable releases.
+      # Returns the last stable tag (no pre-release suffix), or empty if none.
       get_changelog_base() {
-        local COMP="$1" IS_PRE_RELEASE="${2-}" EXCLUDE_TAG="${3-}" tag base_version AFTER_EXCLUDE=false SORT="-v:refname"
-        [ -n "$IS_PRE_RELEASE" ] && SORT="-creatordate"
-        for tag in $(git tag -l "${COMP}-v*" --sort="$SORT"); do
-          if [ -n "$EXCLUDE_TAG" ] && [ "$AFTER_EXCLUDE" != true ]; then
-            [ "$tag" = "$EXCLUDE_TAG" ] && AFTER_EXCLUDE=true
-            continue
-          fi
-          if [ -n "$IS_PRE_RELEASE" ]; then
-            echo "$tag"
-            return
-          fi
+        local COMP="$1" tag base_version
+        for tag in $(git tag -l "${COMP}-v*" --sort=-v:refname); do
           base_version="${tag#"${COMP}-v"}"
           if [[ "$base_version" != *-* ]]; then
             echo "$tag"
@@ -39,10 +28,6 @@
         get_cliff_args "$COMP"
         add_extra_include_paths "$COMP"
         local TAG_NAME
-        if [ -n "${NO_TAG_BUMP:-}" ] && [ -n "$CURRENT_TAG" ]; then
-          echo "$CURRENT_TAG"
-          return
-        fi
         if [ -z "$CURRENT_TAG" ]; then
           TAG_NAME="${COMP}-v0.1.0"
           [ -n "${PRE_RELEASE:-}" ] && TAG_NAME="${TAG_NAME}-${PRE_RELEASE}.0"
@@ -90,19 +75,7 @@
         local COMP="$1" TAG_NAME="$2"
         get_cliff_args "$COMP"
         add_extra_include_paths "$COMP"
-        if [ -n "${NO_TAG_BUMP:-}" ] && git rev-parse -q --verify "refs/tags/${TAG_NAME}" >/dev/null 2>&1; then
-          local PREV_TAG REUSED_VERSION="${TAG_NAME#"${COMP}-v"}" REUSED_IS_PRE=""
-          [[ "$REUSED_VERSION" == *-* ]] && REUSED_IS_PRE="pre"
-          PREV_TAG=$(get_changelog_base "$COMP" "$REUSED_IS_PRE" "$TAG_NAME")
-          CLIFF_ARGS+=(--ignore-tags '.*')
-          if [ -n "$PREV_TAG" ]; then
-            CLIFF_RANGE=("${PREV_TAG}..${TAG_NAME}")
-          else
-            CLIFF_RANGE=()
-          fi
-        else
-          get_cliff_range "$COMP" "${PRE_RELEASE:-}"
-        fi
+        get_cliff_range "$COMP" "${PRE_RELEASE:-}"
         DESCRIPTION=$(git-cliff "${CLIFF_ARGS[@]}" "${CLIFF_RANGE[@]}" --tag "$TAG_NAME" 2>/dev/null || echo "Release $TAG_NAME")
       }
 
