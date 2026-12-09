@@ -12,14 +12,9 @@
     "dockerfile",
     "mise"
   ],
-  "managerFilePatterns": [
-    "**/mise{,.*}.toml",
-    "**/.mise/config{,.*}.toml",
-    "**/.config/mise{,.*}.toml",
-    "**/.config/mise/conf.d/*.toml",
-    "ci/build-mise.toml",
-    "ci/release-mise.toml"
-  ],
+  "mise": {
+    "managerFilePatterns": ["ci/build-mise.toml", "ci/release-mise.toml"]
+  },
   "dependencyDashboard": {
     "enabled": true
   },
