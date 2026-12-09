@@ -138,8 +138,10 @@ stages:
     git config user.email "release-bot@${CI_SERVER_HOST}"
     git remote set-url origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
     TAG_TITLE="VirtuMic ${COMPONENT^} ${NEXT_VERSION} | $(date +%Y-%m-%d)"
-    git tag -a "$TAG_NAME" -m "$TAG_TITLE"
-    git push origin "$TAG_NAME"
+    if ! git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
+      git tag -a "$TAG_NAME" -m "$TAG_TITLE"
+      git push origin "$TAG_NAME"
+    fi
 
     LINKS_JSON="[]"
     if [ -f "dist/asset_links.json" ]; then
@@ -643,6 +645,11 @@ preview:app:
         fi
       done
 
+      if [ "$COMPONENT" = "app" ] && [ -z "$FILES_TO_UPLOAD" ]; then
+        echo "ERROR: No release assets found in dist/ for app GitHub draft!" >&2
+        exit 1
+      fi
+
       TAG_TITLE="VirtuMic ${COMPONENT^} ${NEXT_VERSION} | $(date +%Y-%m-%d)"
 
       NOTES_FILE="dist/release_notes_${COMPONENT}.md"
@@ -665,6 +672,8 @@ release:github:app:
     - job: release:app
       artifacts: true
     - job: bootstrap_metadata
+      artifacts: true
+    - job: sign:app
       artifacts: true
 
 release:github:core:
