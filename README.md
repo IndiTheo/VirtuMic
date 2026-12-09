@@ -4,7 +4,7 @@
 
 **The General Purpose Virtual Microphone for Android™.**
 
-<img src="assets/images/logo.png" alt="VirtuMic Logo Image" width="256" height="256"/>
+<img src="assets/images/logo.png" alt="VirtuMic Logo Image" width="200" height="200"/>
 
 </div>
 
@@ -25,7 +25,7 @@ as a live microphone feed.
 - **Android Version**: Android 13 (API 33) or higher.
 - **Permissions**: `MODIFY_AUDIO_ROUTING` and `CAPTURE_AUDIO_OUTPUT`.
   Can be acquired via one of the options below.
-  - **ADB Shell Context (rootless)**: Wireless ADB debugging.
+  - **ADB Shell Context (rootless)**: Wireless ADB debugging or Shizuku.
   - **Rooted Device**: Systemless overlay (Magisk) module for automated privilege escalation.
 
 ## Features
@@ -41,9 +41,20 @@ as a live microphone feed.
 - Media3 Cast — ❌ 🗣️ (TBD)
 
 ### Privilege Modes
-- ADB (Android 13+) — ✅
-- Magic Mount Overlay — ✅
-- Shizuku — ❌ ⏰ (Planned)
+- ADB (Android 13+) ✅
+- Magic Mount Overlay ✅
+- Shizuku ✅
+
+> [!CAUTION]
+> Security audit and hardening of the VirtuMic app hasn't been performed yet,
+> it's possible that other apps can connected to the Media3 service
+> and interfere with the app's operations. Use at your own risk.
+
+> [!NOTE]
+> VirtuMic's ADB mode is based on the instrumentation testing framework.
+> Just one app on the system can run an instrumentation test,
+> so make sure there is no interference from third-party ADB/Shellom! instrumentation
+> apps or manual tests in case you use them.
 
 ## How it Works
 
@@ -64,14 +75,14 @@ For a technical explanation, refer to the module READMEs: [Core Engine](virtumic
 
 VirtuMic is structured as a multi-module library framework. In addition to the client app, the project provides core modules for library integration:
 
-### [VirtuMic Core (`virtumic-core`)](virtumic-core/README.md)
+### [VirtuMic Core (`virtumic-core`)](virtumic-core/README.md)  [![Maven Central](https://img.shields.io/maven-central/v/com.indidevs.android.virtumic/virtumic-core?label=Latest)](https://central.sonatype.com/artifact/com.indidevs.android.virtumic/virtumic-core)
 The high-performance virtual microphone engine for Android. It enables Android
 applications to create virtual audio policies, bridging the native gap in
 inter-app audio sharing. The library intercepts PCM streams from apps or manual sources
 and injects them into the system microphone. It provides `VMicEngine`, a privilege-agnostic
 entry point to deploy virtual microphone sinks. For further details, see the [Core README](virtumic-core/README.md).
 
-### [VirtuMic Service (`virtumic-service`)](virtumic-service/README.md)
+### [VirtuMic Service (`virtumic-service`)](virtumic-service/README.md)  [![Maven Central](https://img.shields.io/maven-central/v/com.indidevs.android.virtumic/virtumic-service?label=Latest)](https://central.sonatype.com/artifact/com.indidevs.android.virtumic/virtumic-service)
 A privileged Media3 `MediaSessionService` for virtual microphone audio injection.
 It exposes a `MediaSessionService` interface, allowing external controllers
 and UI clients to control virtual microphone streaming, app capture loopbacks,
@@ -84,10 +95,23 @@ and clients connect using Media3 `MediaController` with custom parameters. For f
 - **16-bit PCM Enforcement**: All capture and injection streams are strictly locked to 16-bit PCM integer (`ENCODING_PCM_16BIT`), required by Android's `REMOTE_SUBMIX` and HAL audio policies.
 - **Stereo vs Mono Recording Apps**: When streaming in stereo mode, Android's `AudioFlinger` automatically downmixes stereo virtual microphone input to mono if the recording app requests mono (`AudioFormat.CHANNEL_IN_MONO`). To verify or record true stereo separation, use a recording app that explicitly supports stereo microphone capture (`CHANNEL_IN_STEREO`).
 
+## Powered By
+
+- Wireless debugging pairing is managed by [ADBeesh](https://gitlab.com/IndiDevs/adbeesh)
+
+- ADB elevation is done by [Shellom](https://gitlab.com/IndiDevs/shellom)
+
+- ADB sessions are managed by [Kadb](https://github.com/flyfishxu/Kadb)
+
 ## Release Verification
 
 ### APK Signing Certificate
-Ensure the app comes from the official developer:
+
+Ensure the app comes from the official developer.
+
+<details>
+<summary>Click to expand</summary>
+
 - **SHA-256 Fingerprint**: `E9:8E:67:C5:20:FA:02:E3:E4:83:8C:1C:0C:EE:33:50:BB:0C:84:3B:B0:6B:35:88:D5:6E:7F:60:45:C6:E2:7B`
 - Verify locally:
   ```bash
@@ -95,8 +119,15 @@ Ensure the app comes from the official developer:
   ```
   *(Compare the output SHA-256 certificate digest printed by `apksigner` against the pinned fingerprint above).*
 
+</details>
+
 ### Keyless Cosign Verification (Sigstore OIDC)
-Verify that `checksums.txt` was created by CI on the official repository (`main` branch):
+
+Verify that `checksums.txt` was created by CI on the official repository (`main` branch).
+
+<details>
+<summary>Click to expand</summary>
+
 ```bash
 cosign verify-blob \
   --bundle checksums.txt.bundle \
@@ -105,8 +136,15 @@ cosign verify-blob \
   checksums.txt
 ```
 
+</details>
+
 ### Asset Integrity (Optional)
-Ensure the released assets come from the official developer and haven't been corrupted or altered:
+
+Ensure the released assets come from the official developer and haven't been corrupted or altered.
+
+<details>
+<summary>Click to expand</summary>
+
 - **Pinned GPG Key Fingerprint**: `20BE44F0EA96B41F6FA2B07D29AA514BF4637181`
 - Make sure your downloaded APK and `checksums.txt` are placed together in the same folder before running:
   ```bash
@@ -120,19 +158,21 @@ Ensure the released assets come from the official developer and haven't been cor
   ```
   *(If successful, `sha256sum` prints `virtumic-full.apk: OK` or similar, confirming the asset matches the verified checksums).*
 
+</details>
+
 ## Contributing & Support
 
 You can help improve the project or get help:
 
-- If you encounter issues or want to request a feature, open an issue
-- If you want to contribute code, feel free to open a PR
+- If you encounter issues or want to request a feature, [open an issue](https://gitlab.com/IndiDevs/VirtuMic/-/work_items)
+- If you want to contribute code, feel free to [open a PR](https://gitlab.com/IndiDevs/VirtuMic/-/merge_requests)
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for directions.
 
 
 ## Acknowledgements
 
-- [flyfishxu / Kadb](https://github.com/flyfishxu/Kadb)
+- [flyfishxu / Kadb](https://github.com/flyfishxu/Kadb) library
 - prominent [POC](https://github.com/Genymobile/scrcpy/issues/3880#issuecomment-1595722119) in the
   field by [yume-chan](https://github.com/yume-chan)
 - [Taming Bazel Dependency Conflicts: An Android Case Study / Taufik Amaryansyah](https://medium.com/@taufik.amary/taming-bazel-dependency-conflicts-an-android-case-study-44b7926839be)
