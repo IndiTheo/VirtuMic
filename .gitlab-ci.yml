@@ -686,7 +686,7 @@ republish:github:app:
   cache: []
   rules:
     - *skip_on_schedule
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH
       when: manual
   script:
     - eval "$(mise activate bash --quiet)"
