@@ -31,6 +31,7 @@ renovate:
     - if: '$CI_PIPELINE_SOURCE == "web" && $RENOVATE_DRY_RUN'
       variables:
         RENOVATE_BASE_BRANCHES: "$CI_COMMIT_REF_NAME"
+        RENOVATE_USE_BASE_BRANCH_CONFIG: "merge"
         RENOVATE_CONFIG_FILE: "renovate.json"
         RENOVATE_POST_UPGRADE_TASKS: '{"commands":["bash ci/sync_bazel_lockfiles.sh"],"fileFilters":["MODULE.bazel.lock","*_install.json"],"executionMode":"branch"}'
         RENOVATE_PR_HOURLY_LIMIT: "0"
@@ -38,6 +39,7 @@ renovate:
       variables:
         RENOVATE_DRY_RUN: "full"
         RENOVATE_BASE_BRANCHES: "$CI_COMMIT_REF_NAME"
+        RENOVATE_USE_BASE_BRANCH_CONFIG: "merge"
         RENOVATE_CONFIG_FILE: "renovate.json"
         RENOVATE_POST_UPGRADE_TASKS: '{"commands":["bash ci/sync_bazel_lockfiles.sh"],"fileFilters":["MODULE.bazel.lock","*_install.json"],"executionMode":"branch"}'
         RENOVATE_PR_HOURLY_LIMIT: "0"
