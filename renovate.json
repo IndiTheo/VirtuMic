@@ -7,8 +7,14 @@
   ],
   "enabledManagers": [
     "bazel-module",
-    "custom.regex"
+    "custom.regex",
+    "gitlabci",
+    "dockerfile",
+    "mise"
   ],
+  "mise": {
+    "managerFilePatterns": ["ci/build-mise.toml", "ci/release-mise.toml"]
+  },
   "dependencyDashboard": {
     "enabled": true
   },
