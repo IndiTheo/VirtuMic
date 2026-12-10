@@ -9,7 +9,7 @@ git_override(
 
 bazel_dep(name = "rules_android", version = "0.8.1")
 bazel_dep(name = "bazel_skylib", version = "1.9.2")
-bazel_dep(name = "rules_robolectric", version = "4.14.1.2")
+bazel_dep(name = "rules_robolectric", version = "4.18.1")
 bazel_dep(name = "aspect_rules_lint", version = "2.9.1")
 
 lint = use_extension("@aspect_rules_lint//lint:extensions.bzl", "tools")
@@ -108,8 +108,8 @@ maven.install(
         "androidx.lifecycle:lifecycle-livedata-ktx:2.9.2",
         # TEST
         "junit:junit:4.13.2",
-        "org.robolectric:robolectric:4.14.1",
-        "org.robolectric:shadows-framework:4.14.1",
+        "org.robolectric:robolectric:4.18.1",
+        "org.robolectric:shadows-framework:4.18.1",
         "androidx.test:runner:1.7.0",
         "androidx.test:rules:1.7.0",
         "androidx.test:core:1.7.0",
