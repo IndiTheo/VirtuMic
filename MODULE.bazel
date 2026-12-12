@@ -16,7 +16,7 @@ lint = use_extension("@aspect_rules_lint//lint:extensions.bzl", "tools")
 lint.ktlint(name = "com_github_pinterest_ktlint")
 use_repo(lint, "com_github_pinterest_ktlint")
 
-bazel_dep(name = "rules_kotlin", version = "2.4.21")
+bazel_dep(name = "rules_kotlin", version = "2.5.0")
 bazel_dep(name = "rules_java", version = "9.9.0")
 bazel_dep(name = "rules_jvm_external", version = "7.2")
 bazel_dep(name = "rules_pkg", version = "1.3.0")
@@ -145,8 +145,8 @@ maven.install(
     name = "kotlin",
     fetch_sources = False,
     artifacts = [
-        "org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.21",
-        "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.4.21",
+        "org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0",
+        "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.5.0",
     ],
     repositories = [
         "https://maven-central.storage-download.googleapis.com/maven2",
