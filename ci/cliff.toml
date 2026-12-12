@@ -18,6 +18,8 @@ ignore_merge_commits = true
 filter_commits = true
 protect_breaking_commits = true
 commit_parsers = [
+    { body = "skip-changelog", skip = true },
+    { message = "skip-changelog", skip = true },
     { message = "^ci-", skip = true },
     { message = "^docs-", skip = true },
     { message = "^feat\\(security\\):", group = "Security" },

@@ -120,6 +120,8 @@ maven.install(
         "com.indidevs.android:adbeesh:0.1.0-beta-2",
         "dev.rikka.shizuku:api:13.1.5",
         "dev.rikka.shizuku:provider:13.1.5",
+        "org.bouncycastle:bcprov-jdk18on:1.83",
+        "org.bouncycastle:bcpkix-jdk18on:1.83",
         "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0",
         "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0",
         "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0",
@@ -161,24 +163,6 @@ maven.install(
 
 
 maven.install(
-    name = "security",
-    fetch_sources = False,
-    artifacts = [
-        "org.bouncycastle:bcprov-jdk18on:1.83",
-        "org.bouncycastle:bcpkix-jdk18on:1.83",
-    ],
-    repositories = [
-        "https://maven-central.storage-download.googleapis.com/maven2",
-        "https://repo1.maven.org/maven2",
-        "https://repo.maven.apache.org/maven2",
-    ],
-    lock_file = "//:security_install.json",
-    fail_if_repin_required = True,
-    repin_instructions = "!!! Run 'REPIN=1 bazel run @unpinned_security//:pin' to update the lockfile !!!",
-)
-
-
-maven.install(
     name = "framework",
     fetch_sources = False,
     artifacts = [
@@ -209,4 +193,4 @@ maven.install(
     repin_instructions = "!!! Run 'REPIN=1 bazel run @unpinned_pinned_core//:pin' to update the lockfile !!!",
 )
 
-use_repo(maven, "android", "unpinned_android", "kotlin", "unpinned_kotlin", "security", "unpinned_security", "framework", "unpinned_framework", "pinned_core", "unpinned_pinned_core")
+use_repo(maven, "android", "unpinned_android", "kotlin", "unpinned_kotlin", "framework", "unpinned_framework", "pinned_core", "unpinned_pinned_core")

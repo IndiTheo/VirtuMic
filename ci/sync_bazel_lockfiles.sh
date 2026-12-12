@@ -40,7 +40,7 @@ print_log_summary() {
   } >&2
 }
 
-for repo in android kotlin security framework; do
+for repo in android kotlin framework; do
   echo "Repinning ${repo}..."
   log_file="${log_dir}/pin_${repo}.log"
   if ! REPIN=1 bazel run --config=ci "@unpinned_${repo}//:pin" > "$log_file" 2>&1; then
