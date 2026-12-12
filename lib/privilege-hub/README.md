@@ -32,7 +32,8 @@ object AdbProvider : PrivilegeProvider<AdbPrivilege> {
 ### Registration & Discovery
 
 ```kotlin
-PrivilegeHub.register(AdbProvider, RootProvider)
+PrivilegeHub.register(AdbProvider, displayName = "Wireless ADB")
+PrivilegeHub.register(RootProvider, displayName = "Root")
 
 // List available modes for UI
 val modes = PrivilegeHub.getProviders()

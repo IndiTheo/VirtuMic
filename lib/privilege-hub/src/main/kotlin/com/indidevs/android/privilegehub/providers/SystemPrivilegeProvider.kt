@@ -27,10 +27,9 @@ object SystemPrivilege : Privilege {
 class SystemPrivilegeProvider(
     private val context: Context,
     private val requiredPermissions: List<String>,
-    override val priority: Int
-) : PrivilegeProvider<SystemPrivilege> {
+    override val priority: Int,
     override val id: String = PrivilegeIds.SYSTEM
-    override val name: String = "System"
+) : PrivilegeProvider<SystemPrivilege> {
 
     enum class SystemHint(override val displayName: String) : HintId {
         GRANTED("Granted by System"),

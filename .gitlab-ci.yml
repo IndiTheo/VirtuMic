@@ -488,7 +488,11 @@ publish_maven:service:
         git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
         git reset --hard "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
         git merge --allow-unrelated-histories --squash "$FEATURE_COMMIT"
-        git commit -m "$CI_MERGE_REQUEST_TITLE"
+        if [ -n "${CI_MERGE_REQUEST_DESCRIPTION:-}" ]; then
+          git commit -m "$CI_MERGE_REQUEST_TITLE" -m "$CI_MERGE_REQUEST_DESCRIPTION"
+        else
+          git commit -m "$CI_MERGE_REQUEST_TITLE"
+        fi
       fi
     - !reference [.cliff_resolve, script]
     - |

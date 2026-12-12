@@ -47,9 +47,6 @@ interface PrivilegeProvider<out T : Privilege> {
     /** A unique string identifier for this provider. */
     val id: String
 
-    /** A human-readable name for this provider (suitable for display in UI). */
-    val name: String
-
     /**
      * Observable hints about the current progress or status of this provider.
      * These hints can be displayed in the UI to provide feedback during acquisition.

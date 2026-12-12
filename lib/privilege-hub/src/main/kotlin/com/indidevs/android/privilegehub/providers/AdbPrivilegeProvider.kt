@@ -61,10 +61,9 @@ class AdbPrivilegeProvider(
     private val sessionConfig: AdbSessionConfig,
     private val requiredPermissions: List<String>,
     override val priority: Int,
-    private val scope: CoroutineScope
-) : PrivilegeProvider<AdbPrivilege> {
+    private val scope: CoroutineScope,
     override val id: String = PrivilegeIds.ADB_ELEVATION
-    override val name: String = "Wireless ADB"
+) : PrivilegeProvider<AdbPrivilege> {
 
     private enum class ProvisionStatus { IDLE, SEARCHING, PAIRED, ELEVATED }
 

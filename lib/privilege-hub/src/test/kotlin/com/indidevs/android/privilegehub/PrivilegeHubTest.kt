@@ -54,7 +54,7 @@ class PrivilegeHubTest {
         val spy = spyk(DefaultPrivilegePolicy())
         PrivilegeHub.setPolicy(spy)
 
-        PrivilegeHub.register(TestProvider("EXPLICIT", throwOnAcquire = true))
+        PrivilegeHub.register(TestProvider("EXPLICIT", throwOnAcquire = true), displayName = "Explicit")
         PrivilegeHub.initialize("EXPLICIT")
 
         verify(exactly = 0) { spy.resolve(any(), any()) }
@@ -80,7 +80,8 @@ class PrivilegeHubTest {
         coEvery { spy.resolve(null, any()) } returns "RESOLVED"
 
         PrivilegeHub.register(
-            TestProvider("UNAVAILABLE", isAvailable = false, throwOnAcquire = true)
+            TestProvider("UNAVAILABLE", isAvailable = false, throwOnAcquire = true),
+            displayName = "Unavailable"
         )
         PrivilegeHub.initialize(null)
 
@@ -91,7 +92,7 @@ class PrivilegeHubTest {
     @Test
     fun `unregister removes provider and resets state when it was selected`() = runTest {
         val provider = TestProvider("UNREGISTER-ME", isImmediate = true, throwOnAcquire = true)
-        PrivilegeHub.register(provider)
+        PrivilegeHub.register(provider, displayName = "Test")
 
         PrivilegeHub.initialize(null)
         assertEquals("UNREGISTER-ME", PrivilegeHub.state.value.selectedId)
@@ -118,7 +119,8 @@ class PrivilegeHubTest {
         runTest {
             val removedProvider = TestProvider("REMOVED", throwOnAcquire = true)
             val keptProvider = TestProvider("KEPT", throwOnAcquire = true)
-            PrivilegeHub.register(removedProvider, keptProvider)
+            PrivilegeHub.register(removedProvider, displayName = "Removed")
+            PrivilegeHub.register(keptProvider, displayName = "Kept")
 
             PrivilegeHub.initialize("KEPT")
             assertEquals("KEPT", PrivilegeHub.state.value.selectedId)
@@ -133,10 +135,8 @@ class PrivilegeHubTest {
 
     @Test
     fun `unregisterAll removes all providers and resets state`() = runTest {
-        PrivilegeHub.register(
-            TestProvider("A", throwOnAcquire = true),
-            TestProvider("B", throwOnAcquire = true)
-        )
+        PrivilegeHub.register(TestProvider("A", throwOnAcquire = true), displayName = "A")
+        PrivilegeHub.register(TestProvider("B", throwOnAcquire = true), displayName = "B")
 
         val removed = PrivilegeHub.unregisterAll()
 
@@ -148,14 +148,14 @@ class PrivilegeHubTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun `register throws IllegalArgumentException when provider id is ID_NONE`() {
-        PrivilegeHub.register(TestProvider(PrivilegeProvider.ID_NONE, throwOnAcquire = true))
+        PrivilegeHub.register(TestProvider(PrivilegeProvider.ID_NONE, throwOnAcquire = true), displayName = "None")
     }
 
     @Test
     fun `provide acquires selected provider and updates state on success`() = runTest {
         val fakePrivilege = FakePrivilege()
         val provider = TestProvider("SUCCESS-MODE", result = Result.success(fakePrivilege))
-        PrivilegeHub.register(provider)
+        PrivilegeHub.register(provider, displayName = "Test")
         PrivilegeHub.select("SUCCESS-MODE")
         assertEquals("SUCCESS-MODE", PrivilegeHub.state.value.selectedId)
 
@@ -173,7 +173,7 @@ class PrivilegeHubTest {
     fun `provide sets state to NOT_SUPPLIED on acquisition failure`() = runTest {
         val exception = RuntimeException("Acquire failed")
         val provider = TestProvider("FAIL-MODE", result = Result.failure(exception))
-        PrivilegeHub.register(provider)
+        PrivilegeHub.register(provider, displayName = "Test")
         PrivilegeHub.select("FAIL-MODE")
         assertEquals("FAIL-MODE", PrivilegeHub.state.value.selectedId)
 
@@ -201,7 +201,7 @@ class PrivilegeHubTest {
     @Test
     fun `provide returns existing handle when already provided unless force is true`() = runTest {
         val provider = TestProvider("REUSE-MODE")
-        PrivilegeHub.register(provider)
+        PrivilegeHub.register(provider, displayName = "Test")
         PrivilegeHub.select("REUSE-MODE")
         assertEquals("REUSE-MODE", PrivilegeHub.state.value.selectedId)
 
@@ -224,7 +224,7 @@ class PrivilegeHubTest {
     fun `release clears handle and releases active privilege`() = runTest {
         val fakePrivilege = FakePrivilege()
         val provider = TestProvider("RELEASE-MODE", result = Result.success(fakePrivilege))
-        PrivilegeHub.register(provider)
+        PrivilegeHub.register(provider, displayName = "Test")
         PrivilegeHub.select("RELEASE-MODE")
         assertEquals("RELEASE-MODE", PrivilegeHub.state.value.selectedId)
         PrivilegeHub.provide()
@@ -245,7 +245,7 @@ class PrivilegeHubTest {
 
             val fakePrivilege = FakePrivilege(initialAlive = true)
             val provider = TestProvider("HEALTH-MODE", result = Result.success(fakePrivilege))
-            PrivilegeHub.register(provider)
+            PrivilegeHub.register(provider, displayName = "Test")
             PrivilegeHub.select("HEALTH-MODE")
             assertEquals("HEALTH-MODE", PrivilegeHub.state.value.selectedId)
             PrivilegeHub.provide()
@@ -345,7 +345,6 @@ private class TestProvider(
     override val priority: Int = 0,
     private val throwOnAcquire: Boolean = false
 ) : PrivilegeProvider<Privilege> {
-    override val name: String = "Test $id"
     var acquireCount = 0
 
     override suspend fun onAcquire(timeoutMs: Long): Result<Privilege> {

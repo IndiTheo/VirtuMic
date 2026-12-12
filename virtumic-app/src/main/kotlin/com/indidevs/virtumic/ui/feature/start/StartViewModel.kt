@@ -102,7 +102,7 @@ class StartViewModel(
             PrivilegeHub.events.collect { event ->
                 when (event) {
                     is PrivilegeEvent.ProvisionError -> {
-                        val message = "Failed to get ${event.modeId}:" +
+                        val message = "Failed to get ${event.providerView.name}: " +
                             (event.throwable.message ?: "Unknown error")
                         Toast.makeText(appContainer.context, message, Toast.LENGTH_LONG).show()
                     }

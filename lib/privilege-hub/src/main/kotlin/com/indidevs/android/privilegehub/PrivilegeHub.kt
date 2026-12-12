@@ -34,9 +34,34 @@ data class ProvisionState(
 /**
  * Events for hub feedback.
  */
-sealed class PrivilegeEvent {
-    data class ProvisionError(val modeId: String, val throwable: Throwable) : PrivilegeEvent()
-    data class PrivilegeProvided(val modeId: String) : PrivilegeEvent()
+sealed interface PrivilegeEvent {
+    val providerView: PrivilegeProviderView
+
+    data class ProvisionError(
+        override val providerView: PrivilegeProviderView,
+        val throwable: Throwable
+    ) : PrivilegeEvent
+
+    data class PrivilegeProvided(
+        override val providerView: PrivilegeProviderView
+    ) : PrivilegeEvent
+}
+
+/**
+ * Registration descriptor for a [PrivilegeProvider], holding the provider instance
+ * and hub-level metadata.
+ */
+data class ProviderRegistration(
+    val provider: PrivilegeProvider<*>,
+    val displayName: String
+) {
+    fun toView(): PrivilegeProviderView = PrivilegeProviderView(
+        id = provider.id,
+        name = displayName,
+        priority = provider.priority,
+        isAvailable = provider.isAvailable,
+        hints = provider.hints
+    )
 }
 
 /**
@@ -44,7 +69,7 @@ sealed class PrivilegeEvent {
  */
 object PrivilegeHub {
     private const val TAG = "PrivilegeHub"
-    private val providers = ConcurrentHashMap<String, PrivilegeProvider<*>>()
+    private val providers = ConcurrentHashMap<String, ProviderRegistration>()
     private val mutex = Mutex()
     private val hubScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -99,7 +124,7 @@ object PrivilegeHub {
      * Delegates to [policy.resolve]. Returns [PrivilegeProvider.ID_NONE] when no provider is suitable.
      */
     private fun resolve(preferredId: String?): String {
-        return policy.resolve(preferredId, providers.values.toList())
+        return policy.resolve(preferredId, providers.values.map { it.provider })
     }
 
     /**
@@ -171,24 +196,37 @@ object PrivilegeHub {
     }
 
     /**
-     * Registers one or more providers with the hub.
-     * @param list Variable number of provider instances to register.
-     * @throws IllegalArgumentException if any provider's id is [PrivilegeProvider.ID_NONE].
+     * Registers a single privilege provider with the hub.
+     *
+     * @param provider The [PrivilegeProvider] implementation instance to register.
+     * @param displayName A human-readable display name for this provider.
+     * @param customId An optional custom string identifier to register this provider under, overriding [PrivilegeProvider.id].
+     * @throws IllegalArgumentException if the effective provider ID is [PrivilegeProvider.ID_NONE].
      */
-    fun register(vararg list: PrivilegeProvider<*>) {
-        list.forEach {
-            require(it.id != PrivilegeProvider.ID_NONE) {
-                "Cannot register provider with id '${PrivilegeProvider.ID_NONE}': reserved"
-            }
-            providers[it.id] = it
-            Log.i(TAG, "Registered provider: ${it.id} (${it.name})")
+    fun register(
+        provider: PrivilegeProvider<*>,
+        displayName: String,
+        customId: String? = null
+    ) {
+        val effectiveId = customId ?: provider.id
+        require(effectiveId != PrivilegeProvider.ID_NONE) {
+            "Cannot register provider with id '${PrivilegeProvider.ID_NONE}': reserved"
         }
+        providers[effectiveId] = ProviderRegistration(provider, displayName)
+        Log.i(TAG, "Registered provider: $effectiveId ($displayName)")
     }
+
+
 
     /**
      * @return A snapshot of all currently registered providers as read-only views.
      */
     fun getProviders(): List<PrivilegeProviderView> = providers.values.map { it.toView() }
+
+    /**
+     * Returns the [PrivilegeProviderView] for a given provider ID, or null if not registered.
+     */
+    fun getProvider(id: String): PrivilegeProviderView? = providers[id]?.toView()
 
     /**
      * Selects a privilege mode by ID. Automatically releases the previous one.
@@ -265,7 +303,7 @@ object PrivilegeHub {
     ): Result<Privilege> {
         val (provider, initialId, oldHandle) = mutex.withLock {
             val id = _state.value.selectedId
-            val p = providers[id] ?: run {
+            val p = providers[id]?.provider ?: run {
                 Log.e(TAG, "Provision failed: No provider registered for ID '$id'")
                 return Result.failure(Exception("No provider for $id"))
             }
@@ -301,6 +339,9 @@ object PrivilegeHub {
                 return Result.failure(Exception("Mode changed during acquisition"))
             }
 
+            val reg = providers[initialId]
+            val view = reg?.toView()
+
             result.onSuccess { privilege ->
                 Log.i(TAG, "Successfully acquired privilege: $initialId")
                 _state.update {
@@ -310,11 +351,15 @@ object PrivilegeHub {
                         handle = privilege
                     )
                 }
-                _events.emit(PrivilegeEvent.PrivilegeProvided(initialId))
+                if (view != null) {
+                    _events.emit(PrivilegeEvent.PrivilegeProvided(view))
+                }
             }.onFailure { error ->
                 Log.e(TAG, "Failed to acquire privilege: $initialId", error)
                 _state.update { it.copy(status = PrivilegeStatus.NOT_SUPPLIED) }
-                _events.emit(PrivilegeEvent.ProvisionError(initialId, error))
+                if (view != null) {
+                    _events.emit(PrivilegeEvent.ProvisionError(view, error))
+                }
             }
             result
         }

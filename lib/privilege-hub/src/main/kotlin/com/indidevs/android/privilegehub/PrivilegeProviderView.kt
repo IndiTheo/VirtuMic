@@ -14,14 +14,3 @@ data class PrivilegeProviderView(
     val isAvailable: Boolean,
     val hints: StateFlow<Set<PrivilegeHint>>
 )
-
-/**
- * Converts a [PrivilegeProvider] to its read-only [PrivilegeProviderView].
- */
-fun PrivilegeProvider<*>.toView(): PrivilegeProviderView = PrivilegeProviderView(
-    id = id,
-    name = name,
-    priority = priority,
-    isAvailable = isAvailable,
-    hints = hints
-)

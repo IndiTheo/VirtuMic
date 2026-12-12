@@ -42,6 +42,7 @@ class ShizukuPrivilegeProvider(
     private val requiredPermissions: List<String>,
     override val priority: Int,
     private val scope: CoroutineScope,
+    override val id: String = PrivilegeIds.SHIZUKU_ELEVATION,
     private val executor: ShellExecutor = ShizukuExecutor(autoRequestPermission = true),
     /**
      * Creates the [ShellProvider] used to drive elevation. Overridable so tests can
@@ -63,8 +64,6 @@ class ShizukuPrivilegeProvider(
      */
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : PrivilegeProvider<ShizukuPrivilege> {
-    override val id: String = PrivilegeIds.SHIZUKU_ELEVATION
-    override val name: String = "Shizuku"
 
     /**
      * Shizuku is a valid option even when its service is not running: the user can
