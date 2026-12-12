@@ -34,6 +34,8 @@ renovate:
         - MODULE.bazel
         - ci/renovate.gitlab-ci.yml
       variables:
+        RENOVATE_PLATFORM: "gitlab"
+        RENOVATE_TOKEN: "$RENOVATE_MR_TOKEN"
         RENOVATE_DRY_RUN: "full"
         RENOVATE_BASE_BRANCHES: "$CI_COMMIT_REF_NAME"
         RENOVATE_USE_BASE_BRANCH_CONFIG: "merge"
