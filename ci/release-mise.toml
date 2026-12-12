@@ -1,5 +1,5 @@
 [tools]
-java = "17"
+java = "25"
 git-cliff = "latest"
 cosign = "latest"
 gh = "latest"
