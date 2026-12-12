@@ -11,7 +11,7 @@
 ## Introduction
 
 VirtuMic is a framework and an app for creating virtual microphones on Android. It's based
-on the system's built-in audio routing framework to inject audio back into the system
+on the system's built-in audio routing framework that allows to inject audio back into the system
 as a live microphone feed.
 
 ## Download App
