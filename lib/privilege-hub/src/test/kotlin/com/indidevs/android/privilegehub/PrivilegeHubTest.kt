@@ -54,7 +54,10 @@ class PrivilegeHubTest {
         val spy = spyk(DefaultPrivilegePolicy())
         PrivilegeHub.setPolicy(spy)
 
-        PrivilegeHub.register(TestProvider("EXPLICIT", throwOnAcquire = true), displayName = "Explicit")
+        PrivilegeHub.register(
+            TestProvider("EXPLICIT", throwOnAcquire = true),
+            displayName = "Explicit"
+        )
         PrivilegeHub.initialize("EXPLICIT")
 
         verify(exactly = 0) { spy.resolve(any(), any()) }
@@ -148,7 +151,10 @@ class PrivilegeHubTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun `register throws IllegalArgumentException when provider id is ID_NONE`() {
-        PrivilegeHub.register(TestProvider(PrivilegeProvider.ID_NONE, throwOnAcquire = true), displayName = "None")
+        PrivilegeHub.register(
+            TestProvider(PrivilegeProvider.ID_NONE, throwOnAcquire = true),
+            displayName = "None"
+        )
     }
 
     @Test

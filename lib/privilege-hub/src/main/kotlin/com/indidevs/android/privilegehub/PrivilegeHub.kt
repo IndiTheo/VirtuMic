@@ -203,11 +203,7 @@ object PrivilegeHub {
      * @param customId An optional custom string identifier to register this provider under, overriding [PrivilegeProvider.id].
      * @throws IllegalArgumentException if the effective provider ID is [PrivilegeProvider.ID_NONE].
      */
-    fun register(
-        provider: PrivilegeProvider<*>,
-        displayName: String,
-        customId: String? = null
-    ) {
+    fun register(provider: PrivilegeProvider<*>, displayName: String, customId: String? = null) {
         val effectiveId = customId ?: provider.id
         require(effectiveId != PrivilegeProvider.ID_NONE) {
             "Cannot register provider with id '${PrivilegeProvider.ID_NONE}': reserved"
@@ -215,8 +211,6 @@ object PrivilegeHub {
         providers[effectiveId] = ProviderRegistration(provider, displayName)
         Log.i(TAG, "Registered provider: $effectiveId ($displayName)")
     }
-
-
 
     /**
      * @return A snapshot of all currently registered providers as read-only views.

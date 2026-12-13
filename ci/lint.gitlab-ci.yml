@@ -1,7 +1,7 @@
 ---
 
 .lint_changes: &lint_changes
-  - src/**/*
+  - "**/src/**/*"
   - tools/lint/*
   - "**/{BUILD,BUILD.bazel}"
   - "**/MODULE.bazel"
