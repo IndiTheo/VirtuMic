@@ -145,7 +145,8 @@ stages:
     git config user.name "Release Bot"
     git config user.email "release-bot@${CI_SERVER_HOST}"
     export GIT_COMMITTER_DATE="${CI_COMMIT_TIMESTAMP}"
-    TAG_TITLE="VirtuMic ${COMPONENT^} ${NEXT_VERSION} | $(date -d "$CI_COMMIT_TIMESTAMP" +%Y-%m-%d)"
+    TAG_DATE="${CI_COMMIT_TIMESTAMP%%T*}"
+    TAG_TITLE="VirtuMic ${COMPONENT^} ${NEXT_VERSION} | $TAG_DATE"
     if ! git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
       git tag -a "$TAG_NAME" -m "$TAG_TITLE" "$CI_COMMIT_SHA"
     fi
@@ -182,6 +183,42 @@ stages:
       --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
       --header "Content-Type: application/json" \
       --data "$PAYLOAD"
+
+# Pushes the tag object to GitHub so both platforms reference an identical tag
+# SHA - a divergent tag would make the push mirror overwrite a tag that
+# immutable releases have locked.
+.github_tag_push: &github_tag_push
+  - |
+    github_tag_push() {
+      if [ -z "${GH_TOKEN:-}" ] || [ -z "${GITHUB_REPOSITORY:-}" ]; then
+        echo "ERROR: GH_TOKEN or GITHUB_REPOSITORY variable is missing!" >&2
+        exit 1
+      fi
+      GH_AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+      git -c http.extraheader="AUTHORIZATION: basic $GH_AUTH" \
+        push "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$TAG_NAME"
+    }
+
+# Temporary check, remove later
+validate:github:tag_push:
+  stage: validate
+  image: $CI_RELEASE_IMAGE
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  script:
+    - |
+      export TAG_NAME="ci-validate-${CI_PIPELINE_ID}"
+      git config user.name "Release Bot"
+      git config user.email "release-bot@${CI_SERVER_HOST}"
+      git tag -a "$TAG_NAME" -m "ci validation" "$CI_COMMIT_SHA"
+    - *github_tag_push
+    - |
+      github_tag_push
+      GH_TOKEN="${GH_TOKEN}" gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG_NAME}"
+      echo "Successfully pushed and removed validation tag $TAG_NAME"
 
 build_library:core:
   extends: .build_base
@@ -643,6 +680,7 @@ preview:app:
       fi
     - *resolve_component_version
     - *tag_create
+    - *github_tag_push
     - |
       if [ -z "${GH_TOKEN:-}" ] || [ -z "${GITHUB_REPOSITORY:-}" ]; then
         echo "ERROR: GH_TOKEN or GITHUB_REPOSITORY variable is missing!"
@@ -673,9 +711,7 @@ preview:app:
 
       # Push the very same tag object to GitHub so both platforms reference an
       # identical tag SHA and the push mirror has nothing to overwrite.
-      GH_AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
-      git -c http.extraheader="AUTHORIZATION: basic $GH_AUTH" \
-        push "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$TAG_NAME"
+      github_tag_push
 
       GH_TOKEN="${GH_TOKEN}" gh release create "$TAG_NAME" \
         $FILES_TO_UPLOAD \
@@ -711,6 +747,7 @@ republish:github:app:
       when: manual
   script:
     - eval "$(mise activate bash --quiet)"
+    - *github_tag_push
     - |
       if [ -z "${GH_TOKEN:-}" ] || [ -z "${GITHUB_REPOSITORY:-}" ]; then
         echo "ERROR: GH_TOKEN or GITHUB_REPOSITORY variable is missing!"
@@ -746,18 +783,25 @@ republish:github:app:
       [ -n "$FILES_TO_UPLOAD" ] || { echo "ERROR: No release assets downloaded for app GitHub draft!" >&2; exit 1; }
 
       if GH_TOKEN="${GH_TOKEN}" gh release view "$TAG_NAME" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-        echo "Deleting existing GitHub release $TAG_NAME (tag is kept)..."
-        GH_TOKEN="${GH_TOKEN}" gh release delete "$TAG_NAME" --repo "${GITHUB_REPOSITORY}" --yes
+        echo "Updating existing GitHub release $TAG_NAME in place..."
+        GH_TOKEN="${GH_TOKEN}" gh release upload "$TAG_NAME" $FILES_TO_UPLOAD --clobber --repo "${GITHUB_REPOSITORY}" || {
+          echo "ERROR: GitHub refused to replace the assets of $TAG_NAME - the release is immutable (published while 'Enable release immutability' was on)." >&2
+          exit 1
+        }
+        GH_TOKEN="${GH_TOKEN}" gh release edit "$TAG_NAME" --title "$TAG_TITLE" --notes-file dist/release_notes_app.md --repo "${GITHUB_REPOSITORY}"
+      else
+        echo "Creating GitHub draft release $TAG_NAME..."
+        github_tag_push
+        GH_TOKEN="${GH_TOKEN}" gh release create "$TAG_NAME" \
+          $FILES_TO_UPLOAD \
+          --draft \
+          --verify-tag \
+          --title "$TAG_TITLE" \
+          --notes-file dist/release_notes_app.md \
+          --repo "${GITHUB_REPOSITORY}"
       fi
 
-      GH_TOKEN="${GH_TOKEN}" gh release create "$TAG_NAME" \
-        $FILES_TO_UPLOAD \
-        --draft \
-        --title "$TAG_TITLE" \
-        --notes-file dist/release_notes_app.md \
-        --repo "${GITHUB_REPOSITORY}"
-
-      echo "Successfully republished draft release $TAG_NAME to GitHub (${GITHUB_REPOSITORY})!"
+      echo "Successfully republished release $TAG_NAME to GitHub (${GITHUB_REPOSITORY})!"
 
 release:github:core:
   extends: .release_github_base
