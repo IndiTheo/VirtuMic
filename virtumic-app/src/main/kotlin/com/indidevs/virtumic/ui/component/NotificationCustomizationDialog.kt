@@ -1,5 +1,6 @@
 package com.indidevs.virtumic.ui.component
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,11 +11,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -24,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -36,7 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.indidevs.virtumic.domain.model.SourceType
 import com.indidevs.virtumic.domain.repository.NotifField
 import com.indidevs.virtumic.domain.repository.NotifFieldConfig
@@ -44,8 +50,10 @@ import com.indidevs.virtumic.domain.repository.NotifFieldRules
 import com.indidevs.virtumic.domain.repository.NotifLineConfig
 import com.indidevs.virtumic.domain.repository.NotifSeparator
 import com.indidevs.virtumic.domain.repository.NotificationCustomizationConfig
+import com.indidevs.virtumic.ui.theme.DialogSizing
 import com.indidevs.virtumic.ui.theme.spacing
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationCustomizationDialog(
     initialConfig: NotificationCustomizationConfig,
@@ -78,15 +86,53 @@ fun NotificationCustomizationDialog(
         )
     }
 
-    AlertDialog(
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val maxHeight = if (isLandscape) {
+        (configuration.screenHeightDp.dp * DialogSizing.LANDSCAPE_MAX_HEIGHT_FRACTION)
+    } else {
+        (configuration.screenHeightDp.dp * DialogSizing.PORTRAIT_MAX_HEIGHT_FRACTION)
+            .coerceAtMost(DialogSizing.MAX_PORTRAIT_HEIGHT)
+    }
+
+    BasicAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Notification Customization") },
-        text = {
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = AlertDialogDefaults.containerColor,
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            modifier = Modifier
+                .widthIn(min = DialogSizing.MIN_WIDTH, max = DialogSizing.MAX_WIDTH)
+                .fillMaxWidth(DialogSizing.WIDTH_FRACTION)
+                .heightIn(max = maxHeight)
+        ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 450.dp)
+                modifier = Modifier.fillMaxWidth()
             ) {
+                Text(
+                    text = "Notification Configuration",
+                    style = if (isLandscape) {
+                        MaterialTheme.typography.titleMedium
+                    } else {
+                        MaterialTheme.typography.headlineSmall
+                    },
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            start = MaterialTheme.spacing.large,
+                            end = MaterialTheme.spacing.large,
+                            top = if (isLandscape) {
+                                MaterialTheme.spacing.small
+                            } else {
+                                MaterialTheme.spacing.medium
+                            },
+                            bottom = MaterialTheme.spacing.extraSmall
+                        )
+                )
+
                 SecondaryTabRow(
                     selectedTabIndex = tabs.indexOf(selectedTab),
                     containerColor = Color.Transparent,
@@ -113,8 +159,16 @@ fun NotificationCustomizationDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .weight(1f, fill = false)
                         .verticalScroll(rememberScrollState())
-                        .padding(top = MaterialTheme.spacing.medium)
+                        .padding(
+                            horizontal = MaterialTheme.spacing.large,
+                            vertical = if (isLandscape) {
+                                MaterialTheme.spacing.small
+                            } else {
+                                MaterialTheme.spacing.medium
+                            }
+                        )
                 ) {
                     when (selectedTab) {
                         SourceType.FILE -> {
@@ -162,24 +216,37 @@ fun NotificationCustomizationDialog(
                         else -> {}
                     }
                 }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onSave(config)
-                    onDismiss()
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            horizontal = MaterialTheme.spacing.medium,
+                            vertical = if (isLandscape) {
+                                MaterialTheme.spacing.extraSmall
+                            } else {
+                                MaterialTheme.spacing.small
+                            }
+                        ),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = onDismiss) {
+                        Text("Cancel")
+                    }
+                    Spacer(modifier = Modifier.width(MaterialTheme.spacing.small))
+                    TextButton(
+                        onClick = {
+                            onSave(config)
+                            onDismiss()
+                        }
+                    ) {
+                        Text("Save")
+                    }
                 }
-            ) {
-                Text("Save")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel")
             }
         }
-    )
+    }
 }
 
 @Composable
@@ -213,7 +280,7 @@ private fun SourceCustomizationSection(
             Icon(
                 imageVector = Icons.Default.Refresh,
                 contentDescription = "Reset",
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(MaterialTheme.spacing.medium)
             )
             Spacer(modifier = Modifier.width(MaterialTheme.spacing.extraSmall))
             Text("Reset", style = MaterialTheme.typography.labelMedium)
@@ -333,7 +400,10 @@ private fun FieldConfigSelector(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = MaterialTheme.spacing.extraSmall, vertical = 2.dp),
+                .padding(
+                    horizontal = MaterialTheme.spacing.extraSmall,
+                    vertical = MaterialTheme.spacing.micro
+                ),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
