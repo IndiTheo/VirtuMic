@@ -42,7 +42,7 @@
     "com.indidevs.android:shellom": -2144030099,
     "dev.rikka.shizuku:api": 65226887,
     "dev.rikka.shizuku:provider": -1366823084,
-    "io.mockk:mockk-jvm": 1342479292,
+    "io.mockk:mockk-jvm": -464975171,
     "junit:junit": 1633899997,
     "org.bouncycastle:bcpkix-jdk18on": 1382035572,
     "org.bouncycastle:bcprov-jdk18on": -1322712939,
@@ -207,11 +207,11 @@
     "dev.rikka.shizuku:api:aar": -159862994,
     "dev.rikka.shizuku:provider:aar": 1762454193,
     "dev.rikka.shizuku:shared:aar": -218956261,
-    "io.mockk:mockk-agent-api-jvm": 1955888873,
-    "io.mockk:mockk-agent-jvm": -1178913819,
-    "io.mockk:mockk-core-jvm": 1068567100,
-    "io.mockk:mockk-dsl-jvm": -577565015,
-    "io.mockk:mockk-jvm": -112428181,
+    "io.mockk:mockk-agent-api-jvm": -1154268216,
+    "io.mockk:mockk-agent-jvm": 1842191395,
+    "io.mockk:mockk-core-jvm": -924720976,
+    "io.mockk:mockk-dsl-jvm": 170869701,
+    "io.mockk:mockk-jvm": -339802684,
     "javax.annotation:javax.annotation-api": -1009230154,
     "javax.inject:javax.inject": 698155243,
     "junit:junit": -1256429642,
@@ -1215,33 +1215,33 @@
     },
     "io.mockk:mockk-agent-api-jvm": {
       "shasums": {
-        "jar": "9459d7eb7694b6e0039e19f7d1a89dfc7ae1fa782ff8d38f2952bda1ffa39242"
+        "jar": "1439dbd577ece0081123536bbf807ef79fb78f168c50bac0c8823da299a5111f"
       },
-      "version": "1.14.12"
+      "version": "1.14.13"
     },
     "io.mockk:mockk-agent-jvm": {
       "shasums": {
-        "jar": "590d343b5f5398bec65c9a7bba5c00ce9b6f306f8b267229a7d79a9b16fbee27"
+        "jar": "781b8579efd1443aa37ca15176cd2532786e6905bcb5f3f8ab874f2bef010b90"
       },
-      "version": "1.14.12"
+      "version": "1.14.13"
     },
     "io.mockk:mockk-core-jvm": {
       "shasums": {
-        "jar": "42feb9bbd31364954492ca85ceb6b0a9a49a257a83fe9c2758d6e9361804c6b2"
+        "jar": "0f137834907720efc2f07392c2e520263603f8a5b7e4e5f525138b864c22b08e"
       },
-      "version": "1.14.12"
+      "version": "1.14.13"
     },
     "io.mockk:mockk-dsl-jvm": {
       "shasums": {
-        "jar": "a8a5c177cd36c4091d5a308e4741034e61e3750ff8c2de2108a2df6d1fb89a53"
+        "jar": "554064ca48634b7b8642ebfb7bdd7af5cd2c2e9c2e6f577cfe654506d9b86ea1"
       },
-      "version": "1.14.12"
+      "version": "1.14.13"
     },
     "io.mockk:mockk-jvm": {
       "shasums": {
-        "jar": "b5c7739484f3cea9fefcac50f199dffcc53de6290bebf22826f20ebaf1755b9b"
+        "jar": "4941162e4e0e1d83953e30adcc5d29062a518099d10feec19dd365b7796da08c"
       },
-      "version": "1.14.12"
+      "version": "1.14.13"
     },
     "javax.annotation:javax.annotation-api": {
       "shasums": {
