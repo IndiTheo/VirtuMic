@@ -135,16 +135,25 @@ stages:
       allow_failure: false
 
 
-.tag_push: &tag_push
+# Creates the release tag deterministically: the tagger identity, timestamp,
+# message and target are pinned to pipeline constants so that the GitLab and
+# the GitHub job produce the identical tag object (same SHA). A divergent tag
+# would make the push mirror force-push a tag locked by immutable releases
+# in case they are enabled.
+.tag_create: &tag_create
   - |
     git config user.name "Release Bot"
     git config user.email "release-bot@${CI_SERVER_HOST}"
-    git remote set-url origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
-    TAG_TITLE="VirtuMic ${COMPONENT^} ${NEXT_VERSION} | $(date +%Y-%m-%d)"
+    export GIT_COMMITTER_DATE="${CI_COMMIT_TIMESTAMP}"
+    TAG_TITLE="VirtuMic ${COMPONENT^} ${NEXT_VERSION} | $(date -d "$CI_COMMIT_TIMESTAMP" +%Y-%m-%d)"
     if ! git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
-      git tag -a "$TAG_NAME" -m "$TAG_TITLE"
-      git push origin "$TAG_NAME"
+      git tag -a "$TAG_NAME" -m "$TAG_TITLE" "$CI_COMMIT_SHA"
     fi
+
+.tag_push: &tag_push
+  - |
+    git remote set-url origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+    git push origin "$TAG_NAME"
 
     LINKS_JSON="[]"
     if [ -f "dist/asset_links.json" ]; then
@@ -575,6 +584,7 @@ release:app:
 
       echo "$ASSET_LINKS_JSON" > dist/asset_links.json
 
+    - *tag_create
     - *tag_push
 
 preview:core:
@@ -632,6 +642,7 @@ preview:app:
         . ./release.env
       fi
     - *resolve_component_version
+    - *tag_create
     - |
       if [ -z "${GH_TOKEN:-}" ] || [ -z "${GITHUB_REPOSITORY:-}" ]; then
         echo "ERROR: GH_TOKEN or GITHUB_REPOSITORY variable is missing!"
@@ -657,14 +668,19 @@ preview:app:
         exit 1
       fi
 
-      TAG_TITLE="VirtuMic ${COMPONENT^} ${NEXT_VERSION} | $(date +%Y-%m-%d)"
-
       NOTES_FILE="dist/release_notes_${COMPONENT}.md"
       [ -f "$NOTES_FILE" ] || NOTES_FILE="dist/release_notes.md"
+
+      # Push the very same tag object to GitHub so both platforms reference an
+      # identical tag SHA and the push mirror has nothing to overwrite.
+      GH_AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+      git -c http.extraheader="AUTHORIZATION: basic $GH_AUTH" \
+        push "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$TAG_NAME"
 
       GH_TOKEN="${GH_TOKEN}" gh release create "$TAG_NAME" \
         $FILES_TO_UPLOAD \
         --draft \
+        --verify-tag \
         --title "$TAG_TITLE" \
         --notes-file "$NOTES_FILE" \
         --repo "${GITHUB_REPOSITORY}"
@@ -676,8 +692,6 @@ release:github:app:
   variables:
     COMPONENT: "app"
   needs:
-    - job: release:app
-      artifacts: true
     - job: bootstrap_metadata
       artifacts: true
     - job: sign:app
@@ -777,6 +791,7 @@ release:github:service:
       fi
     - *resolve_component_version
     - echo "Finalizing release and tagging $TAG_NAME..."
+    - *tag_create
     - *tag_push
 
 release:core:
