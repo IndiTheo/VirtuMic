@@ -23,3 +23,10 @@ build:ci --disk_cache=.bazel-cache
 build:ci --repository_cache=.bazel-repo-cache
 build:ci --repo_contents_cache=
 build:ci --announce_rc
+
+# Never build non-test targets (Dokka, publish, zips) when running tests
+test --build_tests_only
+
+# Test configurations
+test:unit --test_tag_filters=unit
+test:pinned --test_tag_filters=pinned-unit

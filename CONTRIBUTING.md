@@ -96,7 +96,8 @@ bazel run //:format
 
 ## Testing
 
-Run all tests
+### All Tests
+
 ```bash
 bazel test //...
 ```
@@ -105,15 +106,15 @@ bazel test //...
 
 Run all unit tests across the project:
 ```bash
-bazel test //... --test_tag_filters=unit
+bazel test --config=unit //...
 ```
 
 Run tests for a specific module:
 ```bash
-bazel test //virtumic-core/... --test_tag_filters=unit
-bazel test //virtumic-service/... --test_tag_filters=unit
-bazel test //virtumic-app/... --test_tag_filters=unit
-bazel test //lib/privilege-hub:privilege_hub_tests --test_tag_filters=unit
+bazel test --config=unit //virtumic-core:virtumic_core_tests
+bazel test --config=unit //virtumic-service:virtumic_service_tests
+bazel test --config=unit //virtumic-app:virtumic_app_tests
+bazel test --config=unit //lib/privilege-hub:privilege_hub_tests
 ```
 
 ### Manual Tests

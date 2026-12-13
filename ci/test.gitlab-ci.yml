@@ -13,7 +13,7 @@
     BAZEL_CACHE_POLICY: "pull"
   script:
     - eval "$(mise activate bash --quiet)"
-    - bazel test --config=ci --build_tests_only //... --test_tag_filters=unit
+    - bazel test --config=ci --config=unit //...
 
 unit_tests:
   <<: *unit_test_base
@@ -33,7 +33,7 @@ unit_tests_pinned:
     - saas-linux-medium-amd64
   script:
     - eval "$(mise activate bash --quiet)"
-    - bazel test --config=ci --build_tests_only //... --test_tag_filters=pinned-unit
+    - bazel test --config=ci --config=pinned //...
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
