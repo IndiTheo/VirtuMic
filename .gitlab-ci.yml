@@ -196,29 +196,8 @@ stages:
       fi
       GH_AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
       git -c http.extraheader="AUTHORIZATION: basic $GH_AUTH" \
-        push "https://github.com/${GITHUB_REPOSITORY}.git" "${1:-refs/tags/$TAG_NAME}"
+        push "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$TAG_NAME"
     }
-
-# Temporary check, remove later
-validate:github:tag_push:
-  stage: validate
-  image: $CI_RELEASE_IMAGE
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      when: manual
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      when: manual
-  script:
-    - |
-      export TAG_NAME="ci-validate-${CI_PIPELINE_ID}"
-      git config user.name "Release Bot"
-      git config user.email "release-bot@${CI_SERVER_HOST}"
-      git tag -a "$TAG_NAME" -m "ci validation" "$CI_COMMIT_SHA"
-    - *github_tag_push
-    - |
-      github_tag_push
-      github_tag_push ":refs/tags/$TAG_NAME"
-      echo "Successfully pushed and removed validation tag $TAG_NAME"
 
 build_library:core:
   extends: .build_base
