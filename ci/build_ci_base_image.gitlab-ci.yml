@@ -2,7 +2,7 @@
 
 build_ci_base_image:
   stage: infra
-  image: quay.io/buildah/stable:v1.35.4
+  image: quay.io/buildah/stable:v1.46.1
   variables:
     STORAGE_DRIVER: vfs
     BUILDAH_ISOLATION: chroot
@@ -19,7 +19,7 @@ build_ci_base_image:
 
 build_ci_release_image:
   stage: infra
-  image: quay.io/buildah/stable:v1.35.4
+  image: quay.io/buildah/stable:v1.46.1
   variables:
     STORAGE_DRIVER: vfs
     BUILDAH_ISOLATION: chroot
