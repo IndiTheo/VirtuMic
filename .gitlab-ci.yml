@@ -135,16 +135,26 @@ stages:
       allow_failure: false
 
 
-.tag_push: &tag_push
+# Creates the release tag deterministically: the tagger identity, timestamp,
+# message and target are pinned to pipeline constants so that the GitLab and
+# the GitHub job produce the identical tag object (same SHA). A divergent tag
+# would make the push mirror force-push a tag locked by immutable releases
+# in case they are enabled.
+.tag_create: &tag_create
   - |
     git config user.name "Release Bot"
     git config user.email "release-bot@${CI_SERVER_HOST}"
-    git remote set-url origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
-    TAG_TITLE="VirtuMic ${COMPONENT^} ${NEXT_VERSION} | $(date +%Y-%m-%d)"
+    export GIT_COMMITTER_DATE="${CI_COMMIT_TIMESTAMP}"
+    TAG_DATE="${CI_COMMIT_TIMESTAMP%%T*}"
+    TAG_TITLE="VirtuMic ${COMPONENT^} ${NEXT_VERSION} | $TAG_DATE"
     if ! git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
-      git tag -a "$TAG_NAME" -m "$TAG_TITLE"
-      git push origin "$TAG_NAME"
+      git tag -a "$TAG_NAME" -m "$TAG_TITLE" "$CI_COMMIT_SHA"
     fi
+
+.tag_push: &tag_push
+  - |
+    git remote set-url origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+    git push origin "$TAG_NAME"
 
     LINKS_JSON="[]"
     if [ -f "dist/asset_links.json" ]; then
@@ -173,6 +183,21 @@ stages:
       --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
       --header "Content-Type: application/json" \
       --data "$PAYLOAD"
+
+# Pushes the tag object to GitHub so both platforms reference an identical tag
+# SHA - a divergent tag would make the push mirror overwrite a tag that
+# immutable releases have locked.
+.github_tag_push: &github_tag_push
+  - |
+    github_tag_push() {
+      if [ -z "${GH_TOKEN:-}" ] || [ -z "${GITHUB_REPOSITORY:-}" ]; then
+        echo "ERROR: GH_TOKEN or GITHUB_REPOSITORY variable is missing!" >&2
+        exit 1
+      fi
+      GH_AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+      git -c http.extraheader="AUTHORIZATION: basic $GH_AUTH" \
+        push "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$TAG_NAME"
+    }
 
 build_library:core:
   extends: .build_base
@@ -575,6 +600,7 @@ release:app:
 
       echo "$ASSET_LINKS_JSON" > dist/asset_links.json
 
+    - *tag_create
     - *tag_push
 
 preview:core:
@@ -632,6 +658,8 @@ preview:app:
         . ./release.env
       fi
     - *resolve_component_version
+    - *tag_create
+    - *github_tag_push
     - |
       if [ -z "${GH_TOKEN:-}" ] || [ -z "${GITHUB_REPOSITORY:-}" ]; then
         echo "ERROR: GH_TOKEN or GITHUB_REPOSITORY variable is missing!"
@@ -657,14 +685,17 @@ preview:app:
         exit 1
       fi
 
-      TAG_TITLE="VirtuMic ${COMPONENT^} ${NEXT_VERSION} | $(date +%Y-%m-%d)"
-
       NOTES_FILE="dist/release_notes_${COMPONENT}.md"
       [ -f "$NOTES_FILE" ] || NOTES_FILE="dist/release_notes.md"
+
+      # Push the very same tag object to GitHub so both platforms reference an
+      # identical tag SHA and the push mirror has nothing to overwrite.
+      github_tag_push
 
       GH_TOKEN="${GH_TOKEN}" gh release create "$TAG_NAME" \
         $FILES_TO_UPLOAD \
         --draft \
+        --verify-tag \
         --title "$TAG_TITLE" \
         --notes-file "$NOTES_FILE" \
         --repo "${GITHUB_REPOSITORY}"
@@ -676,8 +707,6 @@ release:github:app:
   variables:
     COMPONENT: "app"
   needs:
-    - job: release:app
-      artifacts: true
     - job: bootstrap_metadata
       artifacts: true
     - job: sign:app
@@ -697,6 +726,7 @@ republish:github:app:
       when: manual
   script:
     - eval "$(mise activate bash --quiet)"
+    - *github_tag_push
     - |
       if [ -z "${GH_TOKEN:-}" ] || [ -z "${GITHUB_REPOSITORY:-}" ]; then
         echo "ERROR: GH_TOKEN or GITHUB_REPOSITORY variable is missing!"
@@ -732,18 +762,25 @@ republish:github:app:
       [ -n "$FILES_TO_UPLOAD" ] || { echo "ERROR: No release assets downloaded for app GitHub draft!" >&2; exit 1; }
 
       if GH_TOKEN="${GH_TOKEN}" gh release view "$TAG_NAME" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-        echo "Deleting existing GitHub release $TAG_NAME (tag is kept)..."
-        GH_TOKEN="${GH_TOKEN}" gh release delete "$TAG_NAME" --repo "${GITHUB_REPOSITORY}" --yes
+        echo "Updating existing GitHub release $TAG_NAME in place..."
+        GH_TOKEN="${GH_TOKEN}" gh release upload "$TAG_NAME" $FILES_TO_UPLOAD --clobber --repo "${GITHUB_REPOSITORY}" || {
+          echo "ERROR: GitHub refused to replace the assets of $TAG_NAME - the release is immutable (published while 'Enable release immutability' was on)." >&2
+          exit 1
+        }
+        GH_TOKEN="${GH_TOKEN}" gh release edit "$TAG_NAME" --title "$TAG_TITLE" --notes-file dist/release_notes_app.md --repo "${GITHUB_REPOSITORY}"
+      else
+        echo "Creating GitHub draft release $TAG_NAME..."
+        github_tag_push
+        GH_TOKEN="${GH_TOKEN}" gh release create "$TAG_NAME" \
+          $FILES_TO_UPLOAD \
+          --draft \
+          --verify-tag \
+          --title "$TAG_TITLE" \
+          --notes-file dist/release_notes_app.md \
+          --repo "${GITHUB_REPOSITORY}"
       fi
 
-      GH_TOKEN="${GH_TOKEN}" gh release create "$TAG_NAME" \
-        $FILES_TO_UPLOAD \
-        --draft \
-        --title "$TAG_TITLE" \
-        --notes-file dist/release_notes_app.md \
-        --repo "${GITHUB_REPOSITORY}"
-
-      echo "Successfully republished draft release $TAG_NAME to GitHub (${GITHUB_REPOSITORY})!"
+      echo "Successfully republished release $TAG_NAME to GitHub (${GITHUB_REPOSITORY})!"
 
 release:github:core:
   extends: .release_github_base
@@ -777,6 +814,7 @@ release:github:service:
       fi
     - *resolve_component_version
     - echo "Finalizing release and tagging $TAG_NAME..."
+    - *tag_create
     - *tag_push
 
 release:core:
