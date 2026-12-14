@@ -196,7 +196,7 @@ stages:
       fi
       GH_AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
       git -c http.extraheader="AUTHORIZATION: basic $GH_AUTH" \
-        push "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$TAG_NAME"
+        push "https://github.com/${GITHUB_REPOSITORY}.git" "${1:-refs/tags/$TAG_NAME}"
     }
 
 # Temporary check, remove later
@@ -217,7 +217,7 @@ validate:github:tag_push:
     - *github_tag_push
     - |
       github_tag_push
-      GH_TOKEN="${GH_TOKEN}" gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG_NAME}"
+      github_tag_push ":refs/tags/$TAG_NAME"
       echo "Successfully pushed and removed validation tag $TAG_NAME"
 
 build_library:core:
