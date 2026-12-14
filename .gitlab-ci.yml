@@ -63,14 +63,17 @@ stages:
     fi
     [ -n "$NEXT_VERSION" ] && [ "$NEXT_VERSION" != "0.0.0" ] || { echo "ERROR: Invalid or empty NEXT_VERSION ($NEXT_VERSION) for $COMPONENT!" >&2; exit 1; }
 
+# Bazel cache
+#   main:     key=bazel-cache-main,   push to own key
+#   other branches:  key=bazel-cache-<slug>, first run falls back to bazel-cache-main,
+#             then pushes to its own key
 .bazel_cache:
   variables:
     BAZEL_CACHE_POLICY: "pull-push"
   cache:
-    key:
-      files:
-        - MODULE.bazel.lock
-      prefix: bazel-cache
+    key: "bazel-cache-$CI_COMMIT_REF_SLUG"
+    fallback_keys:
+      - "bazel-cache-main"
     paths:
       - .bazel-cache/
       - .bazel-repo-cache/
