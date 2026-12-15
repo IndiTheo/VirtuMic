@@ -46,6 +46,28 @@ sign:app:
         "$APKSIGNER" verify --verbose --print-certs "$APK"
       done
 
+      # Sign the APK embedded in the overlay zip
+      echo "Signing APK inside virtumic-privilege-extension.zip..."
+      OVERLAY_ZIP="dist/virtumic-privilege-extension.zip"
+      TMP_OVERLAY_DIR="/tmp/overlay-extract"
+      rm -rf "$TMP_OVERLAY_DIR"
+      mkdir -p "$TMP_OVERLAY_DIR"
+      unzip -q "$OVERLAY_ZIP" -d "$TMP_OVERLAY_DIR"
+      EMBEDDED_APK="$TMP_OVERLAY_DIR/system/product/priv-app/VirtuMic/VirtuMic.apk"
+      [ -f "$EMBEDDED_APK" ] || { echo "ERROR: Embedded APK not found in overlay zip!"; exit 1; }
+      "$APKSIGNER" sign \
+        --ks /tmp/release.keystore \
+        --ks-pass pass:"$ANDROID_KEYSTORE_PASSWORD" \
+        --ks-key-alias "$ANDROID_KEY_ALIAS" \
+        --key-pass pass:"$ANDROID_KEY_PASSWORD" \
+        "$EMBEDDED_APK"
+      "$APKSIGNER" verify --verbose --print-certs "$EMBEDDED_APK"
+      # Re-package the overlay zip with the signed APK (must write to temp then move to avoid zip update quirks)
+      NEW_OVERLAY_ZIP="/tmp/virtumic-privilege-extension-signed.zip"
+      (cd "$TMP_OVERLAY_DIR" && zip -qr "$NEW_OVERLAY_ZIP" .)
+      mv "$NEW_OVERLAY_ZIP" "$OVERLAY_ZIP"
+      rm -rf "$TMP_OVERLAY_DIR"
+
       (cd dist && sha256sum virtumic-full.apk virtumic-arm64.apk virtumic-x86_64.apk virtumic-privilege-extension.zip) > dist/checksums.txt
 
       if [ -n "${GPG_SECRET_KEY:-}" ]; then
