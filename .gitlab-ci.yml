@@ -270,8 +270,15 @@ build:app:
     - *resolve_component_version
     - export VERSION="${NEXT_VERSION}"
     - '[ -n "$VERSION" ] || { echo "ERROR: VERSION is empty for app!" >&2; exit 1; }'
-    - UPDATE_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/virtumic-app/latest/module_update.json"
-    - bazel build --config=ci --define UPDATE_JSON_URL="$UPDATE_URL" //:overlay //:generate_version_code
+    - |
+      if [[ "$NEXT_VERSION" == *-* ]]; then
+        CHANNEL="latest"
+        [ -n "${APP_PRERELEASE_ORDINAL:-}" ] || { echo "ERROR: APP_PRERELEASE_ORDINAL is empty for pre-release!" >&2; exit 1; }
+      else
+        CHANNEL="stable"
+      fi
+    - UPDATE_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/virtumic-app/${CHANNEL}/module_update.json"
+    - bazel build --config=ci --define UPDATE_JSON_URL="$UPDATE_URL" --define PRERELEASE_ORDINAL="$APP_PRERELEASE_ORDINAL" //:overlay //:generate_version_code
     - cp bazel-bin/virtumic-privilege-extension.zip dist/virtumic-privilege-extension.zip
     - cp bazel-bin/version_code.txt dist/version_code.txt
     - bazel build --config=ci --android_platforms=//:arm64-v8a,//:x86_64 //virtumic-app:virtumic
@@ -557,7 +564,11 @@ release:app:
       echo "Releasing $TAG_NAME to GitLab Package Registry & Release..."
 
       PKG_BASE_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/virtumic-app/${NEXT_VERSION}"
-      LATEST_PKG_BASE_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/virtumic-app/latest"
+      if [[ "$NEXT_VERSION" == *-* ]]; then
+        CHANNELS=("latest")
+      else
+        CHANNELS=("latest" "stable")
+      fi
       ASSET_LINKS_JSON="[]"
 
       APKS="dist/virtumic-full.apk dist/virtumic-arm64.apk dist/virtumic-x86_64.apk dist/virtumic-privilege-extension.zip"
@@ -588,14 +599,19 @@ release:app:
         fi
       done
 
-      # Upload systemless assets to /latest/ package endpoint
-      for LATEST_ASSET in module_update.json virtumic-privilege-extension.zip; do
-        if [ -f "dist/$LATEST_ASSET" ]; then
-          curl --fail --silent --show-error --retry 3 --retry-all-errors \
-            --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
-            --upload-file "dist/$LATEST_ASSET" \
-            "${LATEST_PKG_BASE_URL}/$LATEST_ASSET"
-        fi
+      # Upload systemless assets to channel endpoints:
+      # - pre-release → /latest/ (bleeding edge, including promoted stable)
+      # - stable     → /latest/ AND /stable/ (so testers converge, stable users stay stable)
+      for CHANNEL in "${CHANNELS[@]}"; do
+        CHANNEL_PKG_BASE_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/virtumic-app/${CHANNEL}"
+        for CHANNEL_ASSET in module_update.json virtumic-privilege-extension.zip; do
+          if [ -f "dist/$CHANNEL_ASSET" ]; then
+            curl --fail --silent --show-error --retry 3 --retry-all-errors \
+              --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+              --upload-file "dist/$CHANNEL_ASSET" \
+              "${CHANNEL_PKG_BASE_URL}/${CHANNEL_ASSET}"
+          fi
+        done
       done
 
       echo "$ASSET_LINKS_JSON" > dist/asset_links.json

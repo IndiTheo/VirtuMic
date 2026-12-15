@@ -42,6 +42,16 @@ bootstrap_metadata:
         TAG_NAME=$(resolve_component_tag "$COMP" "$CURRENT_TAG" 2>/dev/null || echo "$CURRENT_TAG")
         NEXT_VER="${TAG_NAME#"${COMP}-v"}"
 
+        # Pre-release ordinal within the version line (all labels), used for
+        # versionCode so every release gets a strictly increasing integer.
+        if [[ "$NEXT_VER" == *-* ]]; then
+          BASE_VER="${NEXT_VER%%-*}"
+          ORDINAL=$(git tag -l "${COMP}-v${BASE_VER}-*.*" | wc -l)
+        else
+          ORDINAL=""
+        fi
+        declare "${COMP_UPPER}_PRERELEASE_ORDINAL=$ORDINAL"
+
         declare "${COMP_UPPER}_CURRENT_TAG=$CURRENT_TAG"
         declare "${COMP_UPPER}_CURRENT_VERSION=$CURRENT_VER"
         declare "${COMP_UPPER}_NEXT_TAG_NAME=$TAG_NAME"
@@ -52,6 +62,7 @@ bootstrap_metadata:
         echo "${COMP_UPPER}_CURRENT_VERSION=$CURRENT_VER" >> release.env
         echo "${COMP_UPPER}_NEXT_TAG_NAME=$TAG_NAME" >> release.env
         echo "${COMP_UPPER}_NEXT_VERSION=$NEXT_VER" >> release.env
+        echo "${COMP_UPPER}_PRERELEASE_ORDINAL=$ORDINAL" >> release.env
       done
 
       # Pass 2: Extract git-cliff changelogs and format upstream dependency sections
