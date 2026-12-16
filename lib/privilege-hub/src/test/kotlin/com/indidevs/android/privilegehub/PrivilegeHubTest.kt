@@ -270,6 +270,9 @@ class DefaultPrivilegePolicyTest {
 
     private val policy = DefaultPrivilegePolicy()
 
+    private fun reg(id: String, provider: PrivilegeProvider<*>, priority: Int = 0) =
+        ProviderRegistration(id = id, provider = provider, displayName = id, priority = priority)
+
     @Test
     fun `resolve returns ID_NONE when no providers are available`() {
         assertEquals(
@@ -280,54 +283,54 @@ class DefaultPrivilegePolicyTest {
 
     @Test
     fun `resolve returns ID_NONE when preferred id is not registered`() {
-        val providers = listOf(TestProvider("A", throwOnAcquire = true))
-        assertEquals(PrivilegeProvider.ID_NONE, policy.resolve("UNKNOWN", providers))
+        val registrations = listOf(reg("A", TestProvider("A", throwOnAcquire = true)))
+        assertEquals(PrivilegeProvider.ID_NONE, policy.resolve("UNKNOWN", registrations))
     }
 
     @Test
     fun `resolve returns the preferred id when it is available`() {
-        val providers = listOf(
-            TestProvider("A", throwOnAcquire = true),
-            TestProvider("B", throwOnAcquire = true)
+        val registrations = listOf(
+            reg("A", TestProvider("A", throwOnAcquire = true)),
+            reg("B", TestProvider("B", throwOnAcquire = true))
         )
-        assertEquals("B", policy.resolve("B", providers))
+        assertEquals("B", policy.resolve("B", registrations))
     }
 
     @Test
     fun `resolve skips a preferred id that is unavailable`() {
-        val providers = listOf(
-            TestProvider("A", isAvailable = false, throwOnAcquire = true),
-            TestProvider("B", isAvailable = true, throwOnAcquire = true)
+        val registrations = listOf(
+            reg("A", TestProvider("A", isAvailable = false, throwOnAcquire = true)),
+            reg("B", TestProvider("B", isAvailable = true, throwOnAcquire = true))
         )
-        assertEquals(PrivilegeProvider.ID_NONE, policy.resolve("A", providers))
+        assertEquals(PrivilegeProvider.ID_NONE, policy.resolve("A", registrations))
     }
 
     @Test
     fun `resolve auto-selects an isImmediate provider when no preference is given`() {
-        val providers = listOf(
-            TestProvider("A", priority = 100, throwOnAcquire = true),
-            TestProvider("B", isImmediate = true, priority = 1, throwOnAcquire = true)
+        val registrations = listOf(
+            reg("A", TestProvider("A", throwOnAcquire = true), priority = 100),
+            reg("B", TestProvider("B", isImmediate = true, throwOnAcquire = true), priority = 1)
         )
-        assertEquals("B", policy.resolve(PrivilegeProvider.ID_NONE, providers))
+        assertEquals("B", policy.resolve(PrivilegeProvider.ID_NONE, registrations))
     }
 
     @Test
     fun `resolve picks the highest priority provider on no preference and no immediate`() {
-        val providers = listOf(
-            TestProvider("A", priority = 10, throwOnAcquire = true),
-            TestProvider("B", priority = 50, throwOnAcquire = true),
-            TestProvider("C", priority = 5, throwOnAcquire = true)
+        val registrations = listOf(
+            reg("A", TestProvider("A", throwOnAcquire = true), priority = 10),
+            reg("B", TestProvider("B", throwOnAcquire = true), priority = 50),
+            reg("C", TestProvider("C", throwOnAcquire = true), priority = 5)
         )
-        assertEquals("B", policy.resolve(PrivilegeProvider.ID_NONE, providers))
+        assertEquals("B", policy.resolve(PrivilegeProvider.ID_NONE, registrations))
     }
 
     @Test
     fun `resolve ignores unavailable providers for priority-based selection`() {
-        val providers = listOf(
-            TestProvider("A", isAvailable = false, priority = 100, throwOnAcquire = true),
-            TestProvider("B", isAvailable = true, priority = 10, throwOnAcquire = true)
+        val registrations = listOf(
+            reg("A", TestProvider("A", isAvailable = false, throwOnAcquire = true), priority = 100),
+            reg("B", TestProvider("B", isAvailable = true, throwOnAcquire = true), priority = 10)
         )
-        assertEquals("B", policy.resolve(PrivilegeProvider.ID_NONE, providers))
+        assertEquals("B", policy.resolve(PrivilegeProvider.ID_NONE, registrations))
     }
 }
 
@@ -348,7 +351,6 @@ private class TestProvider(
     private val result: Result<Privilege> = Result.success(FakePrivilege()),
     override val isAvailable: Boolean = true,
     override val isImmediate: Boolean = false,
-    override val priority: Int = 0,
     private val throwOnAcquire: Boolean = false
 ) : PrivilegeProvider<Privilege> {
     var acquireCount = 0

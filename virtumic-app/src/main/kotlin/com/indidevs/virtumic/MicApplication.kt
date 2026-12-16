@@ -32,15 +32,18 @@ class MicApplication : Application(), VMicEngineProvider {
         // Register privilege providers
         PrivilegeHub.register(
             provider = appContainer.adbPrivilegeProvider,
-            displayName = "Wireless ADB"
+            displayName = "Wireless ADB",
+            priority = 50
         )
         PrivilegeHub.register(
             provider = appContainer.shizukuPrivilegeProvider,
-            displayName = "Shizuku"
+            displayName = "Shizuku",
+            priority = 75
         )
         PrivilegeHub.register(
             provider = appContainer.systemPrivilegeProvider,
-            displayName = "System"
+            displayName = "System",
+            priority = 100
         )
 
         // Sync initial privilege mode from settings and detect system module

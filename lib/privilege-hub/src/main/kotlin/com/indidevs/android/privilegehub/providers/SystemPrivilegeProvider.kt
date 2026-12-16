@@ -27,7 +27,6 @@ object SystemPrivilege : Privilege {
 class SystemPrivilegeProvider(
     private val context: Context,
     private val requiredPermissions: List<String>,
-    override val priority: Int,
     override val id: String = PrivilegeIds.SYSTEM
 ) : PrivilegeProvider<SystemPrivilege> {
 

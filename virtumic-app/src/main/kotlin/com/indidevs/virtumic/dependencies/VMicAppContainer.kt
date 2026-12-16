@@ -25,7 +25,6 @@ class VMicAppContainer(
                 .identityName("VirtuMic")
                 .build(),
             requiredPermissions = requiredPermissions,
-            priority = 50,
             scope = scope
         )
     }
@@ -34,7 +33,6 @@ class VMicAppContainer(
         ShizukuPrivilegeProvider(
             context = context,
             requiredPermissions = requiredPermissions,
-            priority = 75,
             scope = scope
         )
     }
@@ -42,8 +40,7 @@ class VMicAppContainer(
     val systemPrivilegeProvider by lazy {
         SystemPrivilegeProvider(
             context = context,
-            requiredPermissions = requiredPermissions,
-            priority = 100
+            requiredPermissions = requiredPermissions
         )
     }
 

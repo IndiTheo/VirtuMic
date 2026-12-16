@@ -62,7 +62,6 @@ class ShizukuPrivilegeProviderTest {
         return ShizukuPrivilegeProvider(
             context = context,
             requiredPermissions = REQUIRED_PERMISSIONS,
-            priority = PRIORITY,
             scope = backgroundScope,
             executor = ShellExecutor { Result.success(Unit) },
             shellProviderFactory = shellProviderFactory,
@@ -260,7 +259,6 @@ class ShizukuPrivilegeProviderTest {
 
     companion object {
         private val REQUIRED_PERMISSIONS = listOf("android.permission.MODIFY_AUDIO_ROUTING")
-        private const val PRIORITY = 20
     }
 }
 

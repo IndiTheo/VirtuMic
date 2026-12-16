@@ -52,13 +52,15 @@ sealed interface PrivilegeEvent {
  * and hub-level metadata.
  */
 data class ProviderRegistration(
+    val id: String,
     val provider: PrivilegeProvider<*>,
-    val displayName: String
+    val displayName: String,
+    val priority: Int = 0
 ) {
     fun toView(): PrivilegeProviderView = PrivilegeProviderView(
-        id = provider.id,
+        id = id,
         name = displayName,
-        priority = provider.priority,
+        priority = priority,
         isAvailable = provider.isAvailable,
         hints = provider.hints
     )
@@ -124,7 +126,7 @@ object PrivilegeHub {
      * Delegates to [policy.resolve]. Returns [PrivilegeProvider.ID_NONE] when no provider is suitable.
      */
     private fun resolve(preferredId: String?): String {
-        return policy.resolve(preferredId, providers.values.map { it.provider })
+        return policy.resolve(preferredId, providers.values)
     }
 
     /**
@@ -200,16 +202,27 @@ object PrivilegeHub {
      *
      * @param provider The [PrivilegeProvider] implementation instance to register.
      * @param displayName A human-readable display name for this provider.
+     * @param priority The priority of this provider registration. Higher values are more preferred.
      * @param customId An optional custom string identifier to register this provider under, overriding [PrivilegeProvider.id].
      * @throws IllegalArgumentException if the effective provider ID is [PrivilegeProvider.ID_NONE].
      */
-    fun register(provider: PrivilegeProvider<*>, displayName: String, customId: String? = null) {
+    fun register(
+        provider: PrivilegeProvider<*>,
+        displayName: String,
+        priority: Int = 0,
+        customId: String? = null
+    ) {
         val effectiveId = customId ?: provider.id
         require(effectiveId != PrivilegeProvider.ID_NONE) {
             "Cannot register provider with id '${PrivilegeProvider.ID_NONE}': reserved"
         }
-        providers[effectiveId] = ProviderRegistration(provider, displayName)
-        Log.i(TAG, "Registered provider: $effectiveId ($displayName)")
+        providers[effectiveId] = ProviderRegistration(
+            id = effectiveId,
+            provider = provider,
+            displayName = displayName,
+            priority = priority
+        )
+        Log.i(TAG, "Registered provider: $effectiveId ($displayName, priority=$priority)")
     }
 
     /**
@@ -410,12 +423,12 @@ object PrivilegeHub {
 interface PrivilegePolicy {
     /**
      * Determines which provider ID should be used.
-     * @param preferredId The ID the caller would like to use, or null to indicate
-     *                    that the policy should choose freely.
-     * @param providers   An iterable of all currently registered providers.
+     * @param preferredId   The ID the caller would like to use, or null to indicate
+     *                      that the policy should choose freely.
+     * @param registrations An iterable of all currently registered provider registrations.
      * @return The ID of the provider to select, or [ID_NONE] if no provider is suitable.
      */
-    fun resolve(preferredId: String?, providers: Iterable<PrivilegeProvider<*>>): String
+    fun resolve(preferredId: String?, registrations: Iterable<ProviderRegistration>): String
 }
 
 /**
@@ -425,8 +438,11 @@ interface PrivilegePolicy {
  * 3. Otherwise, returns the highest priority available mode.
  */
 class DefaultPrivilegePolicy : PrivilegePolicy {
-    override fun resolve(preferredId: String?, providers: Iterable<PrivilegeProvider<*>>): String {
-        val available = providers.filter { it.isAvailable }.toList()
+    override fun resolve(
+        preferredId: String?,
+        registrations: Iterable<ProviderRegistration>
+    ): String {
+        val available = registrations.filter { it.provider.isAvailable }
 
         // Explicit preference: use it if available and registered.
         if (preferredId != null && preferredId != PrivilegeProvider.ID_NONE) {
@@ -437,7 +453,7 @@ class DefaultPrivilegePolicy : PrivilegePolicy {
         }
 
         // No explicit preference: isImmediate providers are auto-selected AND auto-acquired.
-        val immediate = available.firstOrNull { it.isImmediate }
+        val immediate = available.firstOrNull { it.provider.isImmediate }
         if (immediate != null) return immediate.id
 
         // Otherwise, mark the highest-priority available provider (no acquire).

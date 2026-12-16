@@ -60,7 +60,6 @@ class AdbPrivilegeProvider(
     private val pairingId: String,
     private val sessionConfig: AdbSessionConfig,
     private val requiredPermissions: List<String>,
-    override val priority: Int,
     private val scope: CoroutineScope,
     override val id: String = PrivilegeIds.ADB_ELEVATION
 ) : PrivilegeProvider<AdbPrivilege> {

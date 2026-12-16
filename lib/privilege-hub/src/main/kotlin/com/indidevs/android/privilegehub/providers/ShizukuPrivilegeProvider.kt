@@ -40,7 +40,6 @@ class ShizukuPrivilege(
 class ShizukuPrivilegeProvider(
     private val context: Context,
     private val requiredPermissions: List<String>,
-    override val priority: Int,
     private val scope: CoroutineScope,
     override val id: String = PrivilegeIds.SHIZUKU_ELEVATION,
     private val executor: ShellExecutor = ShizukuExecutor(autoRequestPermission = true),

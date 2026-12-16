@@ -54,12 +54,6 @@ interface PrivilegeProvider<out T : Privilege> {
     val hints: StateFlow<Set<PrivilegeHint>> get() = MutableStateFlow(emptySet())
 
     /**
-     * The priority of this provider. Higher values are more preferred
-     * during automatic resolution.
-     */
-    val priority: Int get() = 0
-
-    /**
      * Indicates whether this privilege mode is available on this device.
      *
      * Reflects runtime conditions that affect availability (e.g., hardware presence,
