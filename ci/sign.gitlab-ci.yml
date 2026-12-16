@@ -62,6 +62,9 @@ sign:app:
         --key-pass pass:"$ANDROID_KEY_PASSWORD" \
         "$EMBEDDED_APK"
       "$APKSIGNER" verify --verbose --print-certs "$EMBEDDED_APK"
+      # Remove old signatures, prevent debug signatures from corrupting the installation
+      find "$TMP_OVERLAY_DIR" -name "*.idsig" -delete
+
       # Re-package the overlay zip with the signed APK (must write to temp then move to avoid zip update quirks)
       NEW_OVERLAY_ZIP="/tmp/virtumic-privilege-extension-signed.zip"
       (cd "$TMP_OVERLAY_DIR" && zip -qr "$NEW_OVERLAY_ZIP" .)
