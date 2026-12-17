@@ -316,8 +316,6 @@ build:app:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes: *app_changes
-    - if: $CI_COMMIT_BRANCH == "ci-feat/staged-releases-gh"
-      when: manual
 
 build_docs:
   extends: .build_base
@@ -649,9 +647,6 @@ release:app:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
       allow_failure: false
-    - if: $CI_COMMIT_BRANCH == "ci-feat/staged-releases-gh"
-      when: manual
-      allow_failure: false
 
 preview:core:
   extends: .preview_component_base
@@ -762,9 +757,6 @@ release:github:app:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
       allow_failure: false
-    - if: $CI_COMMIT_BRANCH == "ci-feat/staged-releases-gh"
-      when: manual
-      allow_failure: false
 
 publish:github:app:
   extends: .release_base
@@ -781,8 +773,6 @@ publish:github:app:
   rules:
     - *skip_on_schedule
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      when: manual
-    - if: $CI_COMMIT_BRANCH == "ci-feat/staged-releases-gh"
       when: manual
   script:
     - eval "$(mise activate bash --quiet)"

@@ -22,8 +22,6 @@ bootstrap_metadata:
     - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == "ci-feat/staged-releases-gh"
-      when: manual
   script:
     - eval "$(mise activate bash --quiet)"
     - !reference [.resolve_tag_func, script]

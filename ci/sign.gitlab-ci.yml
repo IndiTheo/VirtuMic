@@ -14,8 +14,6 @@ sign:app:
     - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
-    - if: $CI_COMMIT_BRANCH == "ci-feat/staged-releases-gh"
-      when: manual
   needs:
     - job: build:app
       artifacts: true
