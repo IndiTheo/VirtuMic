@@ -730,19 +730,14 @@ preview:app:
       NOTES_FILE="dist/release_notes_${COMPONENT}.md"
       [ -f "$NOTES_FILE" ] || NOTES_FILE="dist/release_notes.md"
 
-      # Push the very same tag object to GitHub so both platforms reference an
-      # identical tag SHA and the push mirror has nothing to overwrite.
-      github_tag_push
-
       GH_TOKEN="${GH_TOKEN}" gh release create "$TAG_NAME" \
         $FILES_TO_UPLOAD \
         --draft \
-        --verify-tag \
         --title "$TAG_TITLE" \
         --notes-file "$NOTES_FILE" \
         --repo "${GITHUB_REPOSITORY}"
 
-      echo "Successfully published draft release $TAG_NAME to GitHub (${GITHUB_REPOSITORY})!"
+      echo "Successfully created draft release $TAG_NAME (tag will be created on publish)"
 
 release:github:app:
   extends: .release_github_base
@@ -753,6 +748,36 @@ release:github:app:
       artifacts: true
     - job: sign:app
       artifacts: true
+
+publish:github:app:
+  extends: .release_base
+  stage: release
+  resource_group: "release-app"
+  variables:
+    COMPONENT: "app"
+  needs:
+    - job: bootstrap_metadata
+      artifacts: true
+    - job: sign:app
+      artifacts: true
+  rules:
+    - *skip_on_schedule
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  script:
+    - eval "$(mise activate bash --quiet)"
+    - *resolve_component_version
+    - *github_app_token
+    - *tag_create
+    - *github_tag_push
+    - |
+      if [ -z "${GH_TOKEN:-}" ] || [ -z "${GITHUB_REPOSITORY:-}" ]; then
+        echo "ERROR: GH_TOKEN or GITHUB_REPOSITORY variable is missing!" >&2
+        exit 1
+      fi
+      echo "Publishing release $TAG_NAME (creating tag + finalizing)..."
+      gh release edit "$TAG_NAME" --draft=false --repo "${GITHUB_REPOSITORY}"
+      echo "Successfully published release $TAG_NAME to GitHub!"
 
 republish:github:app:
   extends: .release_base
