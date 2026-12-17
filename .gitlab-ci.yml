@@ -199,6 +199,31 @@ stages:
         push "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$TAG_NAME"
     }
 
+# Generates a GitHub App installation token using gh-token binary.
+# Requires: GH_APP_ID, GH_APP_PRIVATE_KEY (base64), GH_APP_INSTALLATION_ID
+.github_app_token: &github_app_token
+  - |
+    if [ -z "${GH_APP_ID:-}" ] || [ -z "${GH_APP_PRIVATE_KEY:-}" ] || [ -z "${GH_APP_INSTALLATION_ID:-}" ]; then
+      echo "ERROR: GitHub App credentials missing (GH_APP_ID, GH_APP_PRIVATE_KEY, GH_APP_INSTALLATION_ID)" >&2
+      exit 1
+    fi
+    # Install gh-token binary if not present
+    if ! command -v gh-token >/dev/null 2>&1; then
+      curl -sL "https://github.com/Link-/gh-token/releases/latest/download/gh-token_linux_amd64" -o /usr/local/bin/gh-token
+      chmod +x /usr/local/bin/gh-token
+    fi
+    # Generate installation token
+    export GH_TOKEN=$(gh-token generate \
+      --base64-key "${GH_APP_PRIVATE_KEY}" \
+      --app-id "${GH_APP_ID}" \
+      --installation-id "${GH_APP_INSTALLATION_ID}" \
+      | jq -r .token)
+    if [ -z "${GH_TOKEN}" ] || [ "${GH_TOKEN}" = "null" ]; then
+      echo "ERROR: Failed to generate GitHub App installation token" >&2
+      exit 1
+    fi
+    echo "Generated GitHub App installation token (expires in 1h)"
+
 build_library:core:
   extends: .build_base
   script:
@@ -675,6 +700,7 @@ preview:app:
       fi
     - *resolve_component_version
     - *tag_create
+    - *github_app_token
     - *github_tag_push
     - |
       if [ -z "${GH_TOKEN:-}" ] || [ -z "${GITHUB_REPOSITORY:-}" ]; then
@@ -742,6 +768,7 @@ republish:github:app:
       when: manual
   script:
     - eval "$(mise activate bash --quiet)"
+    - *github_app_token
     - *github_tag_push
     - |
       if [ -z "${GH_TOKEN:-}" ] || [ -z "${GITHUB_REPOSITORY:-}" ]; then
