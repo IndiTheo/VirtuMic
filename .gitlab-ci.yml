@@ -199,7 +199,7 @@ stages:
         push "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$TAG_NAME"
     }
 
-# Generates a GitHub App installation token using gh-token binary.
+# Generates a GitHub App installation token using gh-token via gh extension.
 # Requires: GH_APP_ID, GH_APP_PRIVATE_KEY (base64), GH_APP_INSTALLATION_ID
 .github_app_token: &github_app_token
   - |
@@ -207,13 +207,12 @@ stages:
       echo "ERROR: GitHub App credentials missing (GH_APP_ID, GH_APP_PRIVATE_KEY, GH_APP_INSTALLATION_ID)" >&2
       exit 1
     fi
-    # Install gh-token binary if not present
-    if ! command -v gh-token >/dev/null 2>&1; then
-      curl -sL "https://github.com/Link-/gh-token/releases/latest/download/gh-token_linux_amd64" -o /usr/local/bin/gh-token
-      chmod +x /usr/local/bin/gh-token
+    # Install gh-token extension if not present
+    if ! gh extension list | grep -q "Link-/gh-token"; then
+      gh extension install Link-/gh-token
     fi
     # Generate installation token
-    export GH_TOKEN=$(gh-token generate \
+    export GH_TOKEN=$(gh token generate \
       --base64-key "${GH_APP_PRIVATE_KEY}" \
       --app-id "${GH_APP_ID}" \
       --installation-id "${GH_APP_INSTALLATION_ID}" \
@@ -778,6 +777,7 @@ publish:github:app:
       artifacts: true
     - job: sign:app
       artifacts: true
+    - job: release:github:app
   rules:
     - *skip_on_schedule
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
