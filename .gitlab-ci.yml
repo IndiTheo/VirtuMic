@@ -199,6 +199,30 @@ stages:
         push "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$TAG_NAME"
     }
 
+# Generates a GitHub App installation token using gh-token via gh extension.
+# Requires: GH_APP_ID, GH_APP_PRIVATE_KEY (base64), GH_APP_INSTALLATION_ID
+.github_app_token: &github_app_token
+  - |
+    if [ -z "${GH_APP_ID:-}" ] || [ -z "${GH_APP_PRIVATE_KEY:-}" ] || [ -z "${GH_APP_INSTALLATION_ID:-}" ]; then
+      echo "ERROR: GitHub App credentials missing (GH_APP_ID, GH_APP_PRIVATE_KEY, GH_APP_INSTALLATION_ID)" >&2
+      exit 1
+    fi
+    # Install gh-token extension if not present
+    if ! gh extension list | grep -q "Link-/gh-token"; then
+      gh extension install Link-/gh-token
+    fi
+    # Generate installation token
+    export GH_TOKEN=$(gh token generate \
+      --base64-key "${GH_APP_PRIVATE_KEY}" \
+      --app-id "${GH_APP_ID}" \
+      --installation-id "${GH_APP_INSTALLATION_ID}" \
+      | jq -r .token)
+    if [ -z "${GH_TOKEN}" ] || [ "${GH_TOKEN}" = "null" ]; then
+      echo "ERROR: Failed to generate GitHub App installation token" >&2
+      exit 1
+    fi
+    echo "Generated GitHub App installation token (expires in 1h)"
+
 build_library:core:
   extends: .build_base
   script:
@@ -618,6 +642,11 @@ release:app:
 
     - *tag_create
     - *tag_push
+  rules:
+    - *skip_on_schedule
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: false
 
 preview:core:
   extends: .preview_component_base
@@ -675,6 +704,7 @@ preview:app:
       fi
     - *resolve_component_version
     - *tag_create
+    - *github_app_token
     - *github_tag_push
     - |
       if [ -z "${GH_TOKEN:-}" ] || [ -z "${GITHUB_REPOSITORY:-}" ]; then
@@ -704,19 +734,14 @@ preview:app:
       NOTES_FILE="dist/release_notes_${COMPONENT}.md"
       [ -f "$NOTES_FILE" ] || NOTES_FILE="dist/release_notes.md"
 
-      # Push the very same tag object to GitHub so both platforms reference an
-      # identical tag SHA and the push mirror has nothing to overwrite.
-      github_tag_push
-
       GH_TOKEN="${GH_TOKEN}" gh release create "$TAG_NAME" \
         $FILES_TO_UPLOAD \
         --draft \
-        --verify-tag \
         --title "$TAG_TITLE" \
         --notes-file "$NOTES_FILE" \
         --repo "${GITHUB_REPOSITORY}"
 
-      echo "Successfully published draft release $TAG_NAME to GitHub (${GITHUB_REPOSITORY})!"
+      echo "Successfully created draft release $TAG_NAME (tag will be created on publish)"
 
 release:github:app:
   extends: .release_github_base
@@ -727,6 +752,45 @@ release:github:app:
       artifacts: true
     - job: sign:app
       artifacts: true
+  rules:
+    - *skip_on_schedule
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: false
+
+publish:github:app:
+  extends: .release_base
+  stage: release
+  resource_group: "release-app"
+  variables:
+    COMPONENT: "app"
+  needs:
+    - job: bootstrap_metadata
+      artifacts: true
+    - job: sign:app
+      artifacts: true
+    - job: release:github:app
+  rules:
+    - *skip_on_schedule
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  script:
+    - eval "$(mise activate bash --quiet)"
+    - *resolve_component_version
+    - *github_app_token
+    - *tag_create
+    - *github_tag_push
+    - |
+      if [ -z "${GH_TOKEN:-}" ] || [ -z "${GITHUB_REPOSITORY:-}" ]; then
+        echo "ERROR: GH_TOKEN or GITHUB_REPOSITORY variable is missing!" >&2
+        exit 1
+      fi
+      echo "Pushing tag $TAG_NAME to GitHub (same tag object as GitLab)..."
+      github_tag_push
+
+      echo "Publishing release $TAG_NAME (finalizing)..."
+      gh release edit "$TAG_NAME" --draft=false --repo "${GITHUB_REPOSITORY}"
+      echo "Successfully published release $TAG_NAME to GitHub!"
 
 republish:github:app:
   extends: .release_base
@@ -742,6 +806,7 @@ republish:github:app:
       when: manual
   script:
     - eval "$(mise activate bash --quiet)"
+    - *github_app_token
     - *github_tag_push
     - |
       if [ -z "${GH_TOKEN:-}" ] || [ -z "${GITHUB_REPOSITORY:-}" ]; then

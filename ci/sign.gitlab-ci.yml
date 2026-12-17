@@ -87,7 +87,7 @@ sign:app:
         --bundle dist/checksums.txt.bundle \
         dist/checksums.txt
 
-      EXPECTED_IDENTITY="https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}//.gitlab-ci.yml@refs/heads/${CI_DEFAULT_BRANCH}"
+      EXPECTED_IDENTITY="https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}//.gitlab-ci.yml@refs/heads/${CI_COMMIT_REF_NAME}"
       echo "Verifying Cosign signature against expected identity: $EXPECTED_IDENTITY"
 
       cosign verify-blob \
