@@ -133,9 +133,6 @@ stages:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
       allow_failure: false
-    - if: $CI_COMMIT_BRANCH == "ci-feat/staged-releases-gh"
-      when: manual
-      allow_failure: false
 
 
 # Creates the release tag deterministically: the tagger identity, timestamp,
@@ -648,6 +645,14 @@ release:app:
 
     - *tag_create
     - *tag_push
+  rules:
+    - *skip_on_schedule
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: false
+    - if: $CI_COMMIT_BRANCH == "ci-feat/staged-releases-gh"
+      when: manual
+      allow_failure: false
 
 preview:core:
   extends: .preview_component_base
@@ -753,6 +758,14 @@ release:github:app:
       artifacts: true
     - job: sign:app
       artifacts: true
+  rules:
+    - *skip_on_schedule
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: false
+    - if: $CI_COMMIT_BRANCH == "ci-feat/staged-releases-gh"
+      when: manual
+      allow_failure: false
 
 publish:github:app:
   extends: .release_base
