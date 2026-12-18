@@ -76,7 +76,6 @@ stages:
       - "bazel-cache-main"
     paths:
       - .bazel-cache/
-      - .bazel-repo-cache/
     policy: $BAZEL_CACHE_POLICY
 
 .core_changes: &core_changes
