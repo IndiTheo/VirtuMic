@@ -68,6 +68,8 @@ private class StandardVMicHandle(
             val appMission = AudioMission(
                 format = mission.format,
                 presets = presets,
+                targetUids = mission.targetUids,
+                excludedUids = mission.excludedUids,
                 timeoutMillis = mission.timeoutMillis
             )
             return StandardAudioPatch(context, uid, appMission, this).also {

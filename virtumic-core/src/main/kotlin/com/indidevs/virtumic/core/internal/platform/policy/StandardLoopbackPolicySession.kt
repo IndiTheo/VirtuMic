@@ -19,7 +19,9 @@ import com.indidevs.virtumic.core.PlaybackSession
 internal class StandardLoopbackPolicySession(
     context: Context,
     val mission: AudioMission,
-    val captureUid: Int = -1
+    val captureUid: Int = -1,
+    val targetUids: Set<Int> = mission.targetUids,
+    val excludedUids: Set<Int> = mission.excludedUids
 ) : PlaybackSession, CaptureSession {
 
     companion object {
@@ -34,7 +36,7 @@ internal class StandardLoopbackPolicySession(
     init {
         Log.i(
             TAG,
-            "Initializing StandardLoopbackPolicySession for captureUid=$captureUid, format=${mission.format}"
+            "Initializing StandardLoopbackPolicySession for captureUid=$captureUid, targetUids=$targetUids, excludedUids=$excludedUids, format=${mission.format}"
         )
         val policyBuilder = AudioPolicy.Builder(context).setLooper(Looper.getMainLooper())
 
@@ -46,6 +48,20 @@ internal class StandardLoopbackPolicySession(
             injectionRuleBuilder.addMixRule(
                 AudioMixingRule.RULE_MATCH_ATTRIBUTE_CAPTURE_PRESET,
                 AudioAttributes.Builder().setCapturePreset(preset).build()
+            )
+        }
+        targetUids.forEach { uid ->
+            Log.i(TAG, "Adding RULE_MATCH_UID for targetUid=$uid to injection rule")
+            injectionRuleBuilder.addMixRule(
+                AudioMixingRule.RULE_MATCH_UID,
+                uid
+            )
+        }
+        excludedUids.forEach { uid ->
+            Log.i(TAG, "Adding RULE_EXCLUDE_UID for excludedUid=$uid to injection rule")
+            injectionRuleBuilder.excludeMixRule(
+                AudioMixingRule.RULE_MATCH_UID,
+                uid
             )
         }
         injectionMix = AudioMix.Builder(injectionRuleBuilder.build())
