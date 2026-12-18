@@ -758,22 +758,10 @@ release:github:app:
       when: manual
       allow_failure: false
 
-publish:github:app:
+# Shared template for publishing GitHub releases (draft → final)
+.publish_github_base:
   extends: .release_base
   stage: release
-  resource_group: "release-app"
-  variables:
-    COMPONENT: "app"
-  needs:
-    - job: bootstrap_metadata
-      artifacts: true
-    - job: sign:app
-      artifacts: true
-    - job: release:github:app
-  rules:
-    - *skip_on_schedule
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      when: manual
   script:
     - eval "$(mise activate bash --quiet)"
     - *resolve_component_version
@@ -791,6 +779,23 @@ publish:github:app:
       echo "Publishing release $TAG_NAME (finalizing)..."
       gh release edit "$TAG_NAME" --draft=false --repo "${GITHUB_REPOSITORY}"
       echo "Successfully published release $TAG_NAME to GitHub!"
+
+publish:github:app:
+  extends: .publish_github_base
+  resource_group: "release-app"
+  variables:
+    COMPONENT: "app"
+  needs:
+    - job: bootstrap_metadata
+      artifacts: true
+    - job: sign:app
+      artifacts: true
+    - job: release:github:app
+  rules:
+    - *skip_on_schedule
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: false
 
 republish:github:app:
   extends: .release_base
@@ -873,6 +878,21 @@ release:github:core:
     - job: bootstrap_metadata
       artifacts: true
 
+publish:github:core:
+  extends: .publish_github_base
+  resource_group: "release-core"
+  variables:
+    COMPONENT: "core"
+  needs:
+    - job: bootstrap_metadata
+      artifacts: true
+    - job: release:github:core
+  rules:
+    - *skip_on_schedule
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: false
+
 release:github:service:
   extends: .release_github_base
   variables:
@@ -882,6 +902,21 @@ release:github:service:
       artifacts: true
     - job: bootstrap_metadata
       artifacts: true
+
+publish:github:service:
+  extends: .publish_github_base
+  resource_group: "release-service"
+  variables:
+    COMPONENT: "service"
+  needs:
+    - job: bootstrap_metadata
+      artifacts: true
+    - job: release:github:service
+  rules:
+    - *skip_on_schedule
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: false
 
 .release_library_base:
   extends: .release_base
