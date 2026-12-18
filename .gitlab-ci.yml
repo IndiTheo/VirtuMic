@@ -538,8 +538,9 @@ publish_maven:service:
   variables:
     COMPONENT: "service"
   needs:
-    - job: pinned_tests
+    - job: stage_maven:service
       artifacts: true
+    - job: pinned_tests
     - job: bootstrap_metadata
       artifacts: true
 
