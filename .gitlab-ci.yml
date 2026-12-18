@@ -436,7 +436,6 @@ stage_maven:service:
     - *resolve_component_version
     - export VERSION="$NEXT_VERSION"
     - '[ -n "$VERSION" ] || { echo "ERROR: VERSION is empty for service!" >&2; exit 1; }'
-    - bazel test --config=ci "//virtumic-app:virtumic_app_tests_pinned_core"
     - bazel build --config=ci "//virtumic-service:dist_maven"
     - rm -rf "${JRELEASER_STAGING_REPOSITORY}" && mkdir -p "${JRELEASER_STAGING_REPOSITORY}"
     - unzip -o "bazel-bin/virtumic-service/dist_maven.zip" -d "${JRELEASER_STAGING_REPOSITORY}"
@@ -445,6 +444,25 @@ stage_maven:service:
     paths:
       - build/staging-deploy
     expire_in: 1 day
+
+pinned_tests:
+  extends: .build_base
+  stage: release
+  variables:
+    COMPONENT: "app"
+  needs:
+    - job: stage_maven:service
+      optional: true
+  rules:
+    - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - MODULE.bazel
+      when: always
+  script:
+    - eval "$(mise activate bash --quiet)"
+    - bazel test --config=ci --config=pinned //virtumic-app:virtumic_app_tests_pinned_core
 
 .publish_maven_base:
   extends: .release_base
@@ -521,7 +539,7 @@ publish_maven:service:
   variables:
     COMPONENT: "service"
   needs:
-    - job: stage_maven:service
+    - job: pinned_tests
       artifacts: true
     - job: bootstrap_metadata
       artifacts: true
