@@ -1,3 +1,17 @@
+VIRTUMIC_SERVICE_COMMON_DEPS = [
+    "//virtumic-media3:virtumic-media3",
+    "@rules_kotlin//kotlin/compiler:parcelize-runtime",
+    "@android//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
+    "@android//:org_jetbrains_kotlinx_kotlinx_coroutines_android",
+    "@android//:androidx_lifecycle_lifecycle_livedata_ktx",
+    "@android//:androidx_core_core_ktx",
+    "@android//:androidx_media3_media3_exoplayer",
+    "@android//:androidx_media3_media3_common",
+    "@android//:androidx_media3_media3_session",
+    "@android//:androidx_media3_media3_extractor",
+    "@android//:com_google_guava_guava",
+]
+
 load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
 load("@rules_kotlin//kotlin:lint.bzl", "ktlint_test", "ktlint_fix")
 load("@rules_android//rules:rules.bzl", "android_library", "android_binary")
@@ -26,20 +40,7 @@ kt_android_library(
         "src/main/kotlin/**/*.kt",
     ]),
     plugins = [":parcelize_plugin"],
-    deps = [
-        "//virtumic-core:virtumic-core",
-        "//virtumic-media3:virtumic-media3",
-        "@rules_kotlin//kotlin/compiler:parcelize-runtime",
-        "@android//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
-        "@android//:org_jetbrains_kotlinx_kotlinx_coroutines_android",
-        "@android//:androidx_lifecycle_lifecycle_livedata_ktx",
-        "@android//:androidx_core_core_ktx",
-        "@android//:androidx_media3_media3_exoplayer",
-        "@android//:androidx_media3_media3_common",
-        "@android//:androidx_media3_media3_session",
-        "@android//:androidx_media3_media3_extractor",
-        "@android//:com_google_guava_guava",
-    ],
+    deps = ["//virtumic-core:virtumic-core"] + VIRTUMIC_SERVICE_COMMON_DEPS,
     exports_manifest = 1,
     manifest = "src/main/AndroidManifest.xml",
     custom_package = "com.indidevs.virtumic.service",
@@ -49,6 +50,20 @@ kt_android_library(
 dokka_config(
     name = "docs_config",
     skip_empty_packages = True,
+)
+
+# The service compiled against the published, pinned virtumic-core artifact
+kt_android_library(
+    name = "virtumic-service-pinned",
+    srcs = glob([
+        "src/main/kotlin/**/*.kt",
+    ]),
+    plugins = [":parcelize_plugin"],
+    deps = ["@pinned_core//:com_indidevs_android_virtumic_virtumic_core"] + VIRTUMIC_SERVICE_COMMON_DEPS,
+    exports_manifest = 1,
+    manifest = "src/main/AndroidManifest.xml",
+    custom_package = "com.indidevs.virtumic.service",
+    visibility = ["//visibility:public"],
 )
 
 # API Documentation
@@ -154,7 +169,7 @@ load("@rules_jvm_external//:defs.bzl", "java_export")
 load("@rules_jvm_external//private/rules:maven_publish.bzl", "maven_publish")
 load("@rules_pkg//pkg:mappings.bzl", "pkg_files")
 load("@rules_pkg//pkg:zip.bzl", "pkg_zip")
-load("@versions//:versions.bzl", "CORE_DEPENDENCY_VERSION", "PUBLISHED_VERSION")
+load("@versions//:versions.bzl", "CORE_DEPENDENCY_VERSION", "PUBLISHED_VERSION", "PINNED_PREVIEW_VERSION")
 
 # Merges service + media3 into virtumic-service-maven-project.jar.
 # Exports with maven coordinates (virtumic-core-maven-pinned) are declared as
@@ -169,6 +184,20 @@ java_export(
     maven_coordinates = "com.indidevs.android.virtumic:virtumic-service:%s" % PUBLISHED_VERSION,
     exports = [
         ":virtumic-service",
+        "//virtumic-core:virtumic-core-maven-pinned",
+    ],
+    pom_template = "//virtumic-service:pom.tmpl",
+    tags = ["no-javadocs"],
+)
+
+# The pinned preview artifact: the service compiled against the published,
+# pinned virtumic-core artifact, with a POM declaring that same pinned core
+# version.
+java_export(
+    name = "virtumic-service-maven-pinned",
+    maven_coordinates = "com.indidevs.android.virtumic:virtumic-service:%s" % PINNED_PREVIEW_VERSION,
+    exports = [
+        ":virtumic-service-pinned",
         "//virtumic-core:virtumic-core-maven-pinned",
     ],
     pom_template = "//virtumic-service:pom.tmpl",
@@ -198,6 +227,27 @@ pkg_zip(
     visibility = ["//visibility:public"],
 )
 
+# The AAR for the pinned preview artifact: the pinned service project jar
+# packaged with the service manifest as classes.jar.
+pkg_files(
+    name = "aar_payload_pinned",
+    srcs = [
+        ":virtumic-service-maven-pinned",
+        "src/main/AndroidManifest.xml",
+    ],
+    renames = {
+        ":virtumic-service-maven-pinned": "classes.jar",
+    },
+    visibility = ["//visibility:public"],
+)
+
+pkg_zip(
+    name = "virtumic-service-bundled-aar-pinned",
+    out = "virtumic-service-bundled-pinned.aar",
+    srcs = [":aar_payload_pinned"],
+    visibility = ["//visibility:public"],
+)
+
 # Publication tool for uploading AAR and POM to Maven repositories
 # Usage: bazel run --config=ci //virtumic-service:publish
 maven_publish(
@@ -205,6 +255,15 @@ maven_publish(
     coordinates = "com.indidevs.android.virtumic:virtumic-service:%s" % PUBLISHED_VERSION,
     artifact = ":virtumic-service-bundled-aar",
     pom = ":virtumic-service-maven-pom",
+)
+
+# Publication tool for the pinned preview artifact.
+# Usage: bazel run --config=ci //virtumic-service:publish-pinned-preview
+maven_publish(
+    name = "publish-pinned-preview",
+    coordinates = "com.indidevs.android.virtumic:virtumic-service:%s" % PINNED_PREVIEW_VERSION,
+    artifact = ":virtumic-service-bundled-aar-pinned",
+    pom = ":virtumic-service-maven-pinned-pom",
 )
 
 # Internal rule to organize files into Maven repository directory structure

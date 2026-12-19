@@ -10,12 +10,12 @@ specified exactly once in the repository.
 def _versions_repo_impl(repository_ctx):
     version = repository_ctx.os.environ.get("VERSION", "0.0.0") or "0.0.0"
     core_dependency_version = repository_ctx.attr.core_dependency_version
+    pinned_preview_version = repository_ctx.os.environ.get("PREVIEW_VERSION", "0.0.0-pinned-preview") or "0.0.0-pinned-preview"
     repository_ctx.file(
         "versions.bzl",
-        "PUBLISHED_VERSION = \"%s\"\nCORE_DEPENDENCY_VERSION = \"%s\"" % (
-            version,
-            core_dependency_version,
-        ),
+        "PUBLISHED_VERSION = \"%s\"\n" % version +
+        "CORE_DEPENDENCY_VERSION = \"%s\"\n" % core_dependency_version +
+        "PINNED_PREVIEW_VERSION = \"%s\"" % pinned_preview_version,
     )
     repository_ctx.file("BUILD.bazel", "")
 
@@ -23,6 +23,7 @@ versions_repo = repository_rule(
     implementation = _versions_repo_impl,
     environ = [
         "VERSION",
+        "PREVIEW_VERSION",
     ],
     attrs = {
         "core_dependency_version": attr.string(mandatory = True),

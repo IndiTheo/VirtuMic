@@ -49,6 +49,15 @@ stages:
   - if: '$CI_PIPELINE_SOURCE == "schedule"'
     when: never
 
+.publish_internal_base:
+  extends: .build_base
+  stage: preview
+  variables:
+    MAVEN_REPO: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/maven"
+    MAVEN_USER: "gitlab-ci-token"
+    MAVEN_PASSWORD: "${CI_JOB_TOKEN}"
+    VERSION: "0.0.0-preview"
+
 # --- BASE TEMPLATES & ANCHORS ---
 
 .resolve_component_version: &resolve_component_version
@@ -341,17 +350,16 @@ build_docs:
       allow_failure: true
 
 publish_internal:core:
-  extends: .build_base
-  stage: preview
-  variables:
-    MAVEN_REPO: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/maven"
-    MAVEN_USER: "gitlab-ci-token"
-    MAVEN_PASSWORD: "${CI_JOB_TOKEN}"
+  extends: .publish_internal_base
   rules:
     - *skip_on_schedule
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes: *core_changes
+      when: manual
+      allow_failure: true
   script:
     - eval "$(mise activate bash --quiet)"
     - bazel run --config=ci //virtumic-core:publish
@@ -359,20 +367,39 @@ publish_internal:core:
     - job: build_library:core
 
 publish_internal:service:
-  extends: .build_base
-  stage: preview
-  variables:
-    MAVEN_REPO: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/maven"
-    MAVEN_USER: "gitlab-ci-token"
-    MAVEN_PASSWORD: "${CI_JOB_TOKEN}"
+  extends: .publish_internal_base
   rules:
     - *skip_on_schedule
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes: *service_changes
+      when: manual
+      allow_failure: true
   script:
     - eval "$(mise activate bash --quiet)"
     - bazel run --config=ci //virtumic-service:publish
+  needs:
+    - job: build_library:service
+
+# The service compiled against the published, pinned virtumic-core artifact
+publish_internal:service:pinned:
+  extends: .publish_internal_base
+  variables:
+    VERSION: "0.0.0-pinned-preview"
+  rules:
+    - *skip_on_schedule
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: *service_changes
+      when: manual
+      allow_failure: true
+  script:
+    - eval "$(mise activate bash --quiet)"
+    - bazel run --config=ci //virtumic-service:publish-pinned-preview
   needs:
     - job: build_library:service
 
