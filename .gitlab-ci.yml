@@ -153,8 +153,7 @@ stages:
     git config user.name "Release Bot"
     git config user.email "release-bot@${CI_SERVER_HOST}"
     export GIT_COMMITTER_DATE="${CI_COMMIT_TIMESTAMP}"
-    TAG_DATE="${CI_COMMIT_TIMESTAMP%%T*}"
-    TAG_TITLE="VirtuMic ${COMPONENT^} ${NEXT_VERSION} | $TAG_DATE"
+    TAG_TITLE="VirtuMic ${COMPONENT^} ${NEXT_VERSION}"
     if ! git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
       git tag -a "$TAG_NAME" -m "$TAG_TITLE" "$CI_COMMIT_SHA"
     fi
