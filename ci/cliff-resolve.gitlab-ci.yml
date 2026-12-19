@@ -5,9 +5,16 @@
       get_cliff_args() {
         local COMP="$1"
         CLIFF_ARGS=(--config ci/cliff.toml --include-path "virtumic-${COMP}/**" --tag-pattern "${COMP}-v[0-9]*")
+        if [ -n "${BUMP:-}" ]; then
+          CLIFF_ARGS+=(--bump "$BUMP")
+        fi
       }
 
-      # Compute the base tag for changelog computation on stable releases.
+      get_latest_tag() {
+        local COMP="$1"
+        git tag -l "${COMP}-v*" --sort=-v:refname | head -n 1
+      }
+
       # Returns the last stable tag (no pre-release suffix), or empty if none.
       get_changelog_base() {
         local COMP="$1" tag base_version
@@ -21,9 +28,20 @@
         echo ""
       }
 
+      # Compute the base tag for a release: stable releases scope to the last stable tag,
+      # pre-releases to the latest tag; empty when no stable tag exists yet.
+      get_release_base() {
+        local COMP="$1"
+        if [ -n "${PRE_RELEASE:-}" ]; then
+          get_latest_tag "$COMP"
+        else
+          get_changelog_base "$COMP"
+        fi
+      }
+
       resolve_component_tag() {
         local COMP="$1"
-        local CURRENT_TAG="${2-$(git tag -l "${COMP}-v*" --sort=-v:refname | head -n 1)}"
+        local CURRENT_TAG="${2-$(get_latest_tag "$COMP")}"
 
         get_cliff_args "$COMP"
         add_extra_include_paths "$COMP"
@@ -32,13 +50,26 @@
           TAG_NAME="${COMP}-v0.1.0"
           [ -n "${PRE_RELEASE:-}" ] && TAG_NAME="${TAG_NAME}-${PRE_RELEASE}.0"
         else
+          local BUMP_BASE
+          BUMP_BASE=$(get_release_base "$COMP")
+          [ -z "$BUMP_BASE" ] && BUMP_BASE="$CURRENT_TAG"
+
           local BUMPED
-          BUMPED=$(git-cliff "${CLIFF_ARGS[@]}" --bumped-version)
-          # git-cliff propagates the current tag's pre-release suffix.
-          # Drop everything from the first '-' in the version so the
-          # base is always the stable one (also cleanses double suffixes).
+          BUMPED=$(git-cliff "${CLIFF_ARGS[@]}" --bumped-version "${BUMP_BASE}..HEAD" 2>/dev/null)
+          # git-cliff returns BUMP_BASE unchanged when there is nothing to bump (exit still 0).
+          if [ "$BUMPED" = "$BUMP_BASE" ]; then
+            echo "ERROR: No releasable changes since ${BUMP_BASE} (${COMP})." >&2
+            return 1
+          fi
+          # Drop the pre-release suffix git-cliff propagates so the base
+          # is always the stable one.
           local BASE_VERSION="${BUMPED#"${COMP}-v"}"
           local BASE="${COMP}-v${BASE_VERSION%%-*}"
+          # Stable releases must not re-propose an already-released tag.
+          if [ -z "${PRE_RELEASE:-}" ] && git rev-parse "$BASE" >/dev/null 2>&1; then
+            echo "ERROR: No changes since ${BUMP_BASE} — ${BASE} already released." >&2
+            return 1
+          fi
           if [ -n "${PRE_RELEASE:-}" ]; then
             local COUNT
             COUNT=$(git tag -l "${BASE}-${PRE_RELEASE}.*" | wc -l)
@@ -61,9 +92,9 @@
       # Compute CLIFF_RANGE for git-cliff invocation.
       # Pre-release: latest_tag..HEAD; stable: last_stable_tag..HEAD; no tags: --unreleased.
       get_cliff_range() {
-        local COMP="$1" IS_PRE_RELEASE="${2-}" CHANGELOG_BASE
+        local COMP="$1" CHANGELOG_BASE
         CLIFF_RANGE=(--unreleased)
-        CHANGELOG_BASE=$(get_changelog_base "$COMP" "${IS_PRE_RELEASE}")
+        CHANGELOG_BASE=$(get_release_base "$COMP")
         if [ -n "$CHANGELOG_BASE" ]; then
           CLIFF_RANGE=("${CHANGELOG_BASE}..HEAD")
         fi
@@ -75,7 +106,7 @@
         local COMP="$1" TAG_NAME="$2"
         get_cliff_args "$COMP"
         add_extra_include_paths "$COMP"
-        get_cliff_range "$COMP" "${PRE_RELEASE:-}"
+        get_cliff_range "$COMP"
         DESCRIPTION=$(git-cliff "${CLIFF_ARGS[@]}" "${CLIFF_RANGE[@]}" --tag "$TAG_NAME" 2>/dev/null || echo "Release $TAG_NAME")
       }
 
@@ -127,7 +158,7 @@
     - |
       for C in core service app; do
         C_UPPER=$(echo "$C" | tr '[:lower:]' '[:upper:]')
-        C_TAG=$(git tag -l "${C}-v*" --sort=-v:refname | head -n 1)
+        C_TAG=$(get_latest_tag "$C")
         C_VER=""
         if [ -n "$C_TAG" ]; then
           C_VER="${C_TAG#"${C}-v"}"
