@@ -47,7 +47,7 @@ class MicApplication : Application(), VMicEngineProvider {
         )
 
         // Sync initial privilege mode from settings and detect system module
-        applicationScope.launch {
+        applicationScope.launch(Dispatchers.IO) {
             val settings = DefaultSettingsRepository(this@MicApplication)
             PrivilegeHub.initialize(settings.getPrivilegeMode())
         }

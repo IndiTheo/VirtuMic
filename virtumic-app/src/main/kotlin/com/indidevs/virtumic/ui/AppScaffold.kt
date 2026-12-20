@@ -18,15 +18,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.indidevs.virtumic.ui.feature.settings.SettingsScreen
 import com.indidevs.virtumic.ui.feature.start.StartScreen
@@ -92,23 +91,25 @@ private fun AppNavHost(
 
 @Composable
 private fun SideNavBar(navController: NavHostController, startSection: Section) {
-    var selectedSection by rememberSaveable { mutableIntStateOf(startSection.ordinal) }
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route ?: startSection.route
 
     NavigationRail(
         windowInsets = WindowInsets.statusBars
     ) {
-        Section.entries.forEachIndexed { index, section ->
+        Section.entries.forEach { section ->
             NavigationRailItem(
-                selected = selectedSection == index,
+                selected = currentRoute == section.route,
                 onClick = {
-                    navController.navigate(route = section.route) {
-                        popUpTo(navController.graph.startDestinationId) {
-                            saveState = true
+                    if (currentRoute != section.route) {
+                        navController.navigate(route = section.route) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
                         }
-                        launchSingleTop = true
-                        restoreState = true
                     }
-                    selectedSection = index
                 },
                 icon = {
                     Icon(
@@ -124,23 +125,25 @@ private fun SideNavBar(navController: NavHostController, startSection: Section) 
 
 @Composable
 private fun BottomNavBar(navController: NavHostController, startSection: Section) {
-    var selectedSection by rememberSaveable { mutableIntStateOf(startSection.ordinal) }
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route ?: startSection.route
 
     NavigationBar(
         windowInsets = WindowInsets(0, 0, 0, 0)
     ) {
-        Section.entries.forEachIndexed { index, section ->
+        Section.entries.forEach { section ->
             NavigationBarItem(
-                selected = selectedSection == index,
+                selected = currentRoute == section.route,
                 onClick = {
-                    navController.navigate(route = section.route) {
-                        popUpTo(navController.graph.startDestinationId) {
-                            saveState = true
+                    if (currentRoute != section.route) {
+                        navController.navigate(route = section.route) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
                         }
-                        launchSingleTop = true
-                        restoreState = true
                     }
-                    selectedSection = index
                 },
                 icon = {
                     Icon(

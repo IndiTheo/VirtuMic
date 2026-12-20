@@ -91,76 +91,76 @@ interface SettingsRepository {
         const val DEFAULT_ENCODING = android.media.AudioFormat.ENCODING_PCM_16BIT
     }
 
-    fun getSelectedSourceType(): SourceType
-    fun setSelectedSourceType(type: SourceType)
+    suspend fun getSelectedSourceType(): SourceType
+    suspend fun setSelectedSourceType(type: SourceType)
 
-    fun getSelectedFileUri(): Uri?
-    fun setSelectedFileUri(uri: Uri?)
+    suspend fun getSelectedFileUri(): Uri?
+    suspend fun setSelectedFileUri(uri: Uri?)
 
-    fun getSelectedAppInfo(): AppSourceInfo?
-    fun setSelectedAppInfo(info: AppSourceInfo?)
+    suspend fun getSelectedAppInfo(): AppSourceInfo?
+    suspend fun setSelectedAppInfo(info: AppSourceInfo?)
 
-    fun getPrivilegeMode(): String
-    fun setPrivilegeMode(mode: String)
+    suspend fun getPrivilegeMode(): String
+    suspend fun setPrivilegeMode(mode: String)
 
     /**
      * Returns the user's preferred technical format for virtual mic capture.
      * Guaranteed to return a valid format (defaults to 48kHz Stereo 16-bit).
      */
-    fun getPreferredFormat(): android.media.AudioFormat
+    suspend fun getPreferredFormat(): android.media.AudioFormat
 
     /**
      * Sets the user's preferred technical format.
      */
-    fun setPreferredFormat(sampleRate: Int, channelMask: Int)
+    suspend fun setPreferredFormat(sampleRate: Int, channelMask: Int)
 
     /**
      * Returns the mic presets that should be overridden by the virtual microphone.
      */
-    fun getPreferredCapturePresets(): IntArray
+    suspend fun getPreferredCapturePresets(): IntArray
 
     /**
      * Sets the mic presets to override.
      */
-    fun setPreferredCapturePresets(presets: IntArray)
+    suspend fun setPreferredCapturePresets(presets: IntArray)
 
     /**
      * Returns whether file-based sample rate matching is enabled.
      */
-    fun isMatchSampleRateEnabled(): Boolean
+    suspend fun isMatchSampleRateEnabled(): Boolean
 
     /**
      * Sets whether file-based sample rate matching is enabled.
      */
-    fun setMatchSampleRateEnabled(enabled: Boolean)
+    suspend fun setMatchSampleRateEnabled(enabled: Boolean)
 
     /**
      * Returns whether file-based channel matching is enabled.
      */
-    fun isMatchChannelsEnabled(): Boolean
+    suspend fun isMatchChannelsEnabled(): Boolean
 
     /**
      * Sets whether file-based channel matching is enabled.
      */
-    fun setMatchChannelsEnabled(enabled: Boolean)
+    suspend fun setMatchChannelsEnabled(enabled: Boolean)
 
     /**
      * Returns whether the stream should start playing automatically when enabled.
      */
-    fun isAutoStartEnabled(): Boolean
+    suspend fun isAutoStartEnabled(): Boolean
 
     /**
      * Sets whether auto-start is enabled.
      */
-    fun setAutoStartEnabled(enabled: Boolean)
+    suspend fun setAutoStartEnabled(enabled: Boolean)
 
     /**
      * Returns the notification customization configuration.
      */
-    fun getNotificationCustomization(): NotificationCustomizationConfig
+    suspend fun getNotificationCustomization(): NotificationCustomizationConfig
 
     /**
      * Sets the notification customization configuration.
      */
-    fun setNotificationCustomization(config: NotificationCustomizationConfig)
+    suspend fun setNotificationCustomization(config: NotificationCustomizationConfig)
 }

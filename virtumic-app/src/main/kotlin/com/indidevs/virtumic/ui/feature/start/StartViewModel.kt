@@ -28,6 +28,8 @@ import com.indidevs.virtumic.streaming.StreamingJob
 import com.indidevs.virtumic.ui.model.AppItem
 import com.indidevs.virtumic.ui.model.toAppSourceInfo
 import kotlin.Triple
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -41,7 +43,8 @@ class StartViewModel(
     private val appContainer: VMicAppContainer,
     private val appRepository: AppRepository,
     private val audioMetadataRepository: AudioMetadataRepository,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 
     companion object {
@@ -120,26 +123,25 @@ class StartViewModel(
             }
         }
 
-        // Initial settings sync
-        viewModelScope.launch {
+        // Initial settings sync off main thread
+        viewModelScope.launch(ioDispatcher) {
             val savedType = settingsRepository.getSelectedSourceType()
+            val autoStart = settingsRepository.isAutoStartEnabled()
             _uiState.update {
-                it.setSourceType(
-                    savedType
-                ).withAutoStartEnabled(settingsRepository.isAutoStartEnabled())
+                it.setSourceType(savedType).withAutoStartEnabled(autoStart)
             }
 
             val savedFileUri = settingsRepository.getSelectedFileUri()
-            savedFileUri?.let { uri ->
-                viewModelScope.launch {
-                    val info = audioMetadataRepository.getFileSourceInfo(uri)
+            if (savedFileUri != null) {
+                launch {
+                    val info = audioMetadataRepository.getFileSourceInfo(savedFileUri)
                     _uiState.update { it.withFileInfo(info) }
                 }
             }
 
             val savedAppInfo = settingsRepository.getSelectedAppInfo()
-            savedAppInfo?.let { info ->
-                _uiState.update { it.withAppInfo(info) }
+            if (savedAppInfo != null) {
+                _uiState.update { it.withAppInfo(savedAppInfo) }
             }
         }
     }
@@ -307,7 +309,7 @@ class StartViewModel(
     }
 
     fun onResume() {
-        viewModelScope.launch {
+        viewModelScope.launch(ioDispatcher) {
             val state = PrivilegeHub.state.value
             if (state.selectedId != PrivilegeProvider.ID_NONE) {
                 PrivilegeHub.provide(force = false)

@@ -25,7 +25,9 @@ import com.indidevs.virtumic.service.session.VMicServiceContract
 import java.util.concurrent.ExecutionException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 
 class StreamingJob(
     private val context: Context,
@@ -78,15 +80,15 @@ class StreamingJob(
         }
     }
 
-    fun stop() {
+    suspend fun stop() = withContext(Dispatchers.Main.immediate) {
         Log.i(TAG, "Stopping streaming job...")
+        val controller = mediaController ?: return@withContext
+        mediaController = null
         try {
-            mediaController?.stop()
-            mediaController?.release()
+            controller.stop()
+            controller.release()
         } catch (e: Exception) {
             Log.e(TAG, "Error stopping media controller", e)
-        } finally {
-            mediaController = null
         }
     }
 

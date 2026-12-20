@@ -13,6 +13,8 @@ import com.indidevs.virtumic.data.repository.DefaultSettingsRepository
 import com.indidevs.virtumic.dependencies.VMicAppContainer
 import com.indidevs.virtumic.domain.repository.NotificationCustomizationConfig
 import com.indidevs.virtumic.domain.repository.SettingsRepository
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,33 +41,39 @@ data class SettingsUiState(
 
 class SettingsViewModel(
     private val appContainer: VMicAppContainer,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
-    private val providerNames = PrivilegeHub.getProviders().associate { it.id to it.name }
+    private var providerNames: Map<String, String> = emptyMap()
 
     /** Resolve display name for a provider id, falling back to "Not selected". */
     private fun displayNameFor(providerId: String): String =
         providerNames[providerId] ?: "Not selected"
 
     init {
-        // Load initial state
-        viewModelScope.launch {
+        // Load initial state off the main thread
+        viewModelScope.launch(ioDispatcher) {
+            providerNames = PrivilegeHub.getProviders().associate { it.id to it.name }
             val format = settingsRepository.getPreferredFormat()
             val initialMode = settingsRepository.getPrivilegeMode()
             val notifConfig = settingsRepository.getNotificationCustomization()
+            val matchSampleRate = settingsRepository.isMatchSampleRateEnabled()
+            val matchChannels = settingsRepository.isMatchChannelsEnabled()
+            val presets = settingsRepository.getPreferredCapturePresets()
+
             _uiState.update {
                 it.copy(
                     privilegeMode = initialMode,
                     privilegeDisplayName = displayNameFor(initialMode),
-                    isMatchSampleRateEnabled = settingsRepository.isMatchSampleRateEnabled(),
-                    isMatchChannelsEnabled = settingsRepository.isMatchChannelsEnabled(),
+                    isMatchSampleRateEnabled = matchSampleRate,
+                    isMatchChannelsEnabled = matchChannels,
                     sampleRate = format.sampleRate,
                     channelMask = format.channelMask,
-                    capturePresets = settingsRepository.getPreferredCapturePresets(),
+                    capturePresets = presets,
                     notificationConfig = notifConfig
                 )
             }

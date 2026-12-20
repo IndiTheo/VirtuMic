@@ -140,7 +140,9 @@ class StreamingJobTest {
             serviceClass = VMicMediaSessionService::class.java
         )
 
-        job.stop()
+        kotlinx.coroutines.runBlocking {
+            job.stop()
+        }
         // Verifies stop doesn't throw
     }
 }

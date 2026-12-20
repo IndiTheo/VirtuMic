@@ -20,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * A MediaSessionService that runs inside the instrumentation process.
@@ -78,10 +79,12 @@ class VMicMediaSessionService : MediaSessionService() {
 
         val player = object : ForwardingPlayer(exoPlayer) {
             override fun play() {
-                serviceScope.launch(Dispatchers.Main.immediate) {
+                serviceScope.launch(Dispatchers.IO) {
                     try {
                         orchestrator.startPatches(requestedMicId)
-                        super.play()
+                        withContext(Dispatchers.Main) {
+                            super.play()
+                        }
                     } catch (e: Exception) {
                         Log.e(TAG, "Failed to start patches for mic $requestedMicId", e)
                         orchestrator.stopStreaming(requestedMicId)
@@ -119,23 +122,28 @@ class VMicMediaSessionService : MediaSessionService() {
                     "onMediaItemTransition: title='${mediaItem.mediaMetadata.title}', artist='${mediaItem.mediaMetadata.artist}', uri='${mediaItem.localConfiguration?.uri}'"
                 )
 
+                // Access player state on Main thread before offloading IO operations
+                val isPlaying = player.isPlaying
                 val config = VMicMediaItemParser.resolveAudioConfig(mediaItem)
-                val mission = AudioMission(
-                    format = config?.format ?: DEFAULT_AUDIO_FORMAT,
-                    presets = config?.targetPresets
-                )
-                orchestrator.deployMic(requestedMicId, mission)
-
                 val capturedAppUid = VMicMediaItemParser.resolveCapturedAppUid(
                     this@VMicMediaSessionService,
                     mediaItem
                 )
-                if (capturedAppUid > -1) {
-                    orchestrator.sourceApp(
-                        requestedMicId,
-                        capturedAppUid,
-                        player.isPlaying
+
+                serviceScope.launch(Dispatchers.IO) {
+                    val mission = AudioMission(
+                        format = config?.format ?: DEFAULT_AUDIO_FORMAT,
+                        presets = config?.targetPresets
                     )
+                    orchestrator.deployMic(requestedMicId, mission)
+
+                    if (capturedAppUid > -1) {
+                        orchestrator.sourceApp(
+                            requestedMicId,
+                            capturedAppUid,
+                            isPlaying
+                        )
+                    }
                 }
             }
         })

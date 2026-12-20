@@ -28,14 +28,16 @@ class StartViewModelTest {
     @Before
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
-        scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+        val testDispatcher = Dispatchers.Main
+        scope = CoroutineScope(SupervisorJob() + testDispatcher)
         appContainer = VMicAppContainer(context, scope)
-        settingsRepository = DefaultSettingsRepository(context)
+        settingsRepository = DefaultSettingsRepository(context, testDispatcher)
         viewModel = StartViewModel(
             appContainer = appContainer,
-            appRepository = DefaultAppRepository(context),
+            appRepository = DefaultAppRepository(context, testDispatcher),
             audioMetadataRepository = DefaultAudioMetadataRepository(context),
-            settingsRepository = settingsRepository
+            settingsRepository = settingsRepository,
+            ioDispatcher = testDispatcher
         )
     }
 
@@ -61,6 +63,9 @@ class StartViewModelTest {
     fun `toggleStreaming start failure raises Toast and updates playbackError in uiState`() {
         // Attempt to start streaming with an invalid/unsupported default source
         viewModel.toggleStreaming(true)
+
+        // Idle Robolectric main looper to execute queued coroutines on main thread
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
 
         // Verifies that a Toast was raised with the VirtuMic prefix
         val latestToast = org.robolectric.shadows.ShadowToast.getTextOfLatestToast()

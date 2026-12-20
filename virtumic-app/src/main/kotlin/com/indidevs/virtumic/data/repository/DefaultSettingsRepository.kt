@@ -16,9 +16,18 @@ import com.indidevs.virtumic.domain.repository.NotifLineConfig
 import com.indidevs.virtumic.domain.repository.NotifSeparator
 import com.indidevs.virtumic.domain.repository.NotificationCustomizationConfig
 import com.indidevs.virtumic.domain.repository.SettingsRepository
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-class DefaultSettingsRepository(private val context: Context) : SettingsRepository {
-    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+class DefaultSettingsRepository(
+    private val context: Context,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+) : SettingsRepository {
+    private val prefs by lazy { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
+
+    @Volatile
+    private var cachedAppInfo: AppSourceInfo? = null
 
     companion object {
         private const val PREFS_NAME = "virtumic_settings"
@@ -55,41 +64,45 @@ class DefaultSettingsRepository(private val context: Context) : SettingsReposito
         private const val KEY_APP_ARTIST_SEP = "notif_app_artist_sep"
     }
 
-    override fun getSelectedSourceType(): SourceType {
+    override suspend fun getSelectedSourceType(): SourceType = withContext(ioDispatcher) {
         val name = prefs.getString(KEY_SOURCE_TYPE, SourceType.FILE.name)
-        return try {
+        try {
             SourceType.valueOf(name!!)
         } catch (_: Exception) {
             SourceType.FILE
         }
     }
 
-    override fun setSelectedSourceType(type: SourceType) {
+    override suspend fun setSelectedSourceType(type: SourceType) = withContext(ioDispatcher) {
         prefs.edit().putString(KEY_SOURCE_TYPE, type.name).apply()
     }
 
-    override fun getSelectedFileUri(): Uri? {
+    override suspend fun getSelectedFileUri(): Uri? = withContext(ioDispatcher) {
         val uriString = prefs.getString(KEY_FILE_URI, null)
-        return uriString?.toUri()
+        uriString?.toUri()
     }
 
-    override fun setSelectedFileUri(uri: Uri?) {
+    override suspend fun setSelectedFileUri(uri: Uri?) = withContext(ioDispatcher) {
         prefs.edit { putString(KEY_FILE_URI, uri?.toString()) }
     }
 
-    override fun getSelectedAppInfo(): AppSourceInfo? {
-        val name = prefs.getString(KEY_APP_NAME, null)
-        val packageName = prefs.getString(KEY_APP_PACKAGE, null)
-        return if (name != null && packageName != null) {
-            AppSourceInfo(
-                appName = name,
-                description = packageName,
-                packageName = packageName,
-                iconBytes = loadAppIconBytes(packageName)
-            )
-        } else {
-            null
+    override suspend fun getSelectedAppInfo(): AppSourceInfo? = withContext(ioDispatcher) {
+        val name = prefs.getString(KEY_APP_NAME, null) ?: return@withContext null
+        val packageName = prefs.getString(KEY_APP_PACKAGE, null) ?: return@withContext null
+
+        val current = cachedAppInfo
+        if (current != null && current.packageName == packageName) {
+            return@withContext current
         }
+
+        val info = AppSourceInfo(
+            appName = name,
+            description = packageName,
+            packageName = packageName,
+            iconBytes = loadAppIconBytes(packageName)
+        )
+        cachedAppInfo = info
+        info
     }
 
     private fun loadAppIconBytes(packageName: String?): ByteArray? {
@@ -101,147 +114,153 @@ class DefaultSettingsRepository(private val context: Context) : SettingsReposito
         }
     }
 
-    override fun setSelectedAppInfo(info: AppSourceInfo?) {
+    override suspend fun setSelectedAppInfo(info: AppSourceInfo?) = withContext(ioDispatcher) {
+        cachedAppInfo = info
         prefs.edit().apply {
             putString(KEY_APP_NAME, info?.appName)
             putString(KEY_APP_PACKAGE, info?.packageName ?: info?.description)
         }.apply()
     }
 
-    override fun getPrivilegeMode(): String {
-        return prefs.getString(
+    override suspend fun getPrivilegeMode(): String = withContext(ioDispatcher) {
+        prefs.getString(
             KEY_PRIVILEGE_MODE,
             PrivilegeProvider.ID_NONE
         ) ?: PrivilegeProvider.ID_NONE
     }
 
-    override fun setPrivilegeMode(mode: String) {
+    override suspend fun setPrivilegeMode(mode: String) = withContext(ioDispatcher) {
         prefs.edit { putString(KEY_PRIVILEGE_MODE, mode) }
     }
 
-    override fun getPreferredFormat(): android.media.AudioFormat {
-        val rate = prefs.getInt(KEY_SAMPLE_RATE, SettingsRepository.DEFAULT_SAMPLE_RATE)
-        val mask = prefs.getInt(KEY_CHANNEL_MASK, SettingsRepository.DEFAULT_CHANNEL_MASK)
+    override suspend fun getPreferredFormat(): android.media.AudioFormat =
+        withContext(ioDispatcher) {
+            val rate = prefs.getInt(KEY_SAMPLE_RATE, SettingsRepository.DEFAULT_SAMPLE_RATE)
+            val mask = prefs.getInt(KEY_CHANNEL_MASK, SettingsRepository.DEFAULT_CHANNEL_MASK)
 
-        return android.media.AudioFormat.Builder()
-            .setSampleRate(rate)
-            .setChannelMask(mask)
-            .setEncoding(SettingsRepository.DEFAULT_ENCODING)
-            .build()
-    }
-
-    override fun setPreferredFormat(sampleRate: Int, channelMask: Int) {
-        prefs.edit {
-            putInt(KEY_SAMPLE_RATE, sampleRate)
-            putInt(KEY_CHANNEL_MASK, channelMask)
+            android.media.AudioFormat.Builder()
+                .setSampleRate(rate)
+                .setChannelMask(mask)
+                .setEncoding(SettingsRepository.DEFAULT_ENCODING)
+                .build()
         }
-    }
 
-    override fun getPreferredCapturePresets(): IntArray {
+    override suspend fun setPreferredFormat(sampleRate: Int, channelMask: Int) =
+        withContext(ioDispatcher) {
+            prefs.edit {
+                putInt(KEY_SAMPLE_RATE, sampleRate)
+                putInt(KEY_CHANNEL_MASK, channelMask)
+            }
+        }
+
+    override suspend fun getPreferredCapturePresets(): IntArray = withContext(ioDispatcher) {
         val presetsString = prefs.getString(KEY_CAPTURE_PRESETS, null)
         if (presetsString == null) {
-            return intArrayOf(
+            intArrayOf(
                 android.media.MediaRecorder.AudioSource.DEFAULT,
                 android.media.MediaRecorder.AudioSource.MIC,
                 android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION
             )
+        } else {
+            presetsString.split(",").mapNotNull { it.toIntOrNull() }.toIntArray()
         }
-        return presetsString.split(",").mapNotNull { it.toIntOrNull() }.toIntArray()
     }
 
-    override fun setPreferredCapturePresets(presets: IntArray) {
+    override suspend fun setPreferredCapturePresets(presets: IntArray) = withContext(ioDispatcher) {
         prefs.edit {
             putString(KEY_CAPTURE_PRESETS, presets.joinToString(","))
         }
     }
 
-    override fun isMatchSampleRateEnabled(): Boolean {
-        return prefs.getBoolean(KEY_MATCH_SAMPLE_RATE, true)
+    override suspend fun isMatchSampleRateEnabled(): Boolean = withContext(ioDispatcher) {
+        prefs.getBoolean(KEY_MATCH_SAMPLE_RATE, true)
     }
 
-    override fun setMatchSampleRateEnabled(enabled: Boolean) {
+    override suspend fun setMatchSampleRateEnabled(enabled: Boolean) = withContext(ioDispatcher) {
         prefs.edit {
             putBoolean(KEY_MATCH_SAMPLE_RATE, enabled)
         }
     }
 
-    override fun isMatchChannelsEnabled(): Boolean {
-        return prefs.getBoolean(KEY_MATCH_CHANNELS, true)
+    override suspend fun isMatchChannelsEnabled(): Boolean = withContext(ioDispatcher) {
+        prefs.getBoolean(KEY_MATCH_CHANNELS, true)
     }
 
-    override fun setMatchChannelsEnabled(enabled: Boolean) {
+    override suspend fun setMatchChannelsEnabled(enabled: Boolean) = withContext(ioDispatcher) {
         prefs.edit {
             putBoolean(KEY_MATCH_CHANNELS, enabled)
         }
     }
 
-    override fun isAutoStartEnabled(): Boolean {
-        return prefs.getBoolean(KEY_AUTO_START, true)
+    override suspend fun isAutoStartEnabled(): Boolean = withContext(ioDispatcher) {
+        prefs.getBoolean(KEY_AUTO_START, true)
     }
 
-    override fun setAutoStartEnabled(enabled: Boolean) {
+    override suspend fun setAutoStartEnabled(enabled: Boolean) = withContext(ioDispatcher) {
         prefs.edit {
             putBoolean(KEY_AUTO_START, enabled)
         }
     }
 
-    override fun getNotificationCustomization(): NotificationCustomizationConfig {
-        return NotificationCustomizationConfig(
-            fileTitle = parseLineConfig(
-                KEY_FILE_TITLE_PRIMARY,
-                KEY_FILE_TITLE_APPEND,
-                KEY_FILE_TITLE_SEP,
-                NotifField.ID3_TITLE
-            ),
-            fileArtist = parseLineConfig(
-                KEY_FILE_ARTIST_PRIMARY,
-                KEY_FILE_ARTIST_APPEND,
-                KEY_FILE_ARTIST_SEP,
-                NotifField.ID3_ARTIST
-            ),
-            appTitle = parseLineConfig(
-                KEY_APP_TITLE_PRIMARY,
-                KEY_APP_TITLE_APPEND,
-                KEY_APP_TITLE_SEP,
-                NotifField.APP_NAME
-            ),
-            appArtist = parseLineConfig(
-                KEY_APP_ARTIST_PRIMARY,
-                KEY_APP_ARTIST_APPEND,
-                KEY_APP_ARTIST_SEP,
-                NotifField.FULL_AUDIO_FORMAT
-            )
-        )
-    }
-
-    override fun setNotificationCustomization(config: NotificationCustomizationConfig) {
-        prefs.edit {
-            putLineConfig(
-                KEY_FILE_TITLE_PRIMARY,
-                KEY_FILE_TITLE_APPEND,
-                KEY_FILE_TITLE_SEP,
-                config.fileTitle
-            )
-            putLineConfig(
-                KEY_FILE_ARTIST_PRIMARY,
-                KEY_FILE_ARTIST_APPEND,
-                KEY_FILE_ARTIST_SEP,
-                config.fileArtist
-            )
-            putLineConfig(
-                KEY_APP_TITLE_PRIMARY,
-                KEY_APP_TITLE_APPEND,
-                KEY_APP_TITLE_SEP,
-                config.appTitle
-            )
-            putLineConfig(
-                KEY_APP_ARTIST_PRIMARY,
-                KEY_APP_ARTIST_APPEND,
-                KEY_APP_ARTIST_SEP,
-                config.appArtist
+    override suspend fun getNotificationCustomization(): NotificationCustomizationConfig =
+        withContext(ioDispatcher) {
+            NotificationCustomizationConfig(
+                fileTitle = parseLineConfig(
+                    KEY_FILE_TITLE_PRIMARY,
+                    KEY_FILE_TITLE_APPEND,
+                    KEY_FILE_TITLE_SEP,
+                    NotifField.ID3_TITLE
+                ),
+                fileArtist = parseLineConfig(
+                    KEY_FILE_ARTIST_PRIMARY,
+                    KEY_FILE_ARTIST_APPEND,
+                    KEY_FILE_ARTIST_SEP,
+                    NotifField.ID3_ARTIST
+                ),
+                appTitle = parseLineConfig(
+                    KEY_APP_TITLE_PRIMARY,
+                    KEY_APP_TITLE_APPEND,
+                    KEY_APP_TITLE_SEP,
+                    NotifField.APP_NAME
+                ),
+                appArtist = parseLineConfig(
+                    KEY_APP_ARTIST_PRIMARY,
+                    KEY_APP_ARTIST_APPEND,
+                    KEY_APP_ARTIST_SEP,
+                    NotifField.FULL_AUDIO_FORMAT
+                )
             )
         }
-    }
+
+    override suspend fun setNotificationCustomization(config: NotificationCustomizationConfig) =
+        withContext(ioDispatcher) {
+            prefs.edit {
+                putLineConfig(
+                    KEY_FILE_TITLE_PRIMARY,
+                    KEY_FILE_TITLE_APPEND,
+                    KEY_FILE_TITLE_SEP,
+                    config.fileTitle
+                )
+                putLineConfig(
+                    KEY_FILE_ARTIST_PRIMARY,
+                    KEY_FILE_ARTIST_APPEND,
+                    KEY_FILE_ARTIST_SEP,
+                    config.fileArtist
+                )
+                putLineConfig(
+                    KEY_APP_TITLE_PRIMARY,
+                    KEY_APP_TITLE_APPEND,
+                    KEY_APP_TITLE_SEP,
+                    config.appTitle
+                )
+                putLineConfig(
+                    KEY_APP_ARTIST_PRIMARY,
+                    KEY_APP_ARTIST_APPEND,
+                    KEY_APP_ARTIST_SEP,
+                    config.appArtist
+                )
+            }
+        }
 
     private fun parseLineConfig(
         primaryKey: String,
