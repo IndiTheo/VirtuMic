@@ -1,0 +1,14 @@
+VirtuMic is an app for creating virtual microphones on Android. It is based on the system's built-in audio routing framework, which allows injecting audio back into the system as a live microphone feed, making it available to apps on the device. Thus it's possible to spoof mircophone input by supplying an audio file or recording it from another app.
+
+Features:
+* Stream audio files
+* Capture and stream apps' audio
+* Manage playback via a notification
+
+Requirements:
+* Android 13 (API 33) or higher
+* MODIFY_AUDIO_ROUTING and CAPTURE_AUDIO_OUTPUT permissions, acquired via one of:
+** ADB shell context (rootless): wireless ADB debugging or Shizuku
+** Rooted device: systemless overlay (Magisk) module for automated privilege escalation
+
+Note: a security audit and hardening of the app has not been performed yet. It is possible that other apps can connect to the media service and interfere with its operations. Use at your own risk.
