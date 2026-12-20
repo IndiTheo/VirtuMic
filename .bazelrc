@@ -19,6 +19,8 @@ test --test_output=errors
 try-import %workspace%/.bazelrc.local
 
 # CI-specific disk and repository caching
+
+build:ci --compilation_mode=opt
 build:ci --disk_cache=.bazel-cache
 build:ci --repository_cache=.bazel-repo-cache
 build:ci --repo_contents_cache=
