@@ -309,14 +309,14 @@ build:app:
         CHANNEL="stable"
       fi
     - UPDATE_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/virtumic-app/${CHANNEL}/module_update.json"
-    - bazel build --config=ci --define UPDATE_JSON_URL="$UPDATE_URL" --define PRERELEASE_ORDINAL="$APP_PRERELEASE_ORDINAL" //:overlay //:generate_version_code
+    - bazel build --config=ci --repo_env=VERSION="$VERSION" --define UPDATE_JSON_URL="$UPDATE_URL" --define PRERELEASE_ORDINAL="$APP_PRERELEASE_ORDINAL" //:overlay //:generate_version_code
     - cp bazel-bin/virtumic-privilege-extension.zip dist/virtumic-privilege-extension.zip
     - cp bazel-bin/version_code.txt dist/version_code.txt
-    - bazel build --config=ci --android_platforms=//:arm64-v8a,//:x86_64 //virtumic-app:virtumic
+    - bazel build --config=ci --repo_env=VERSION="$VERSION" --android_platforms=//:arm64-v8a,//:x86_64 //virtumic-app:virtumic
     - cp bazel-bin/virtumic-app/virtumic.apk dist/virtumic-full.apk
-    - bazel build --config=ci --android_platforms=//:arm64-v8a //virtumic-app:virtumic
+    - bazel build --config=ci --repo_env=VERSION="$VERSION" --android_platforms=//:arm64-v8a //virtumic-app:virtumic
     - cp bazel-bin/virtumic-app/virtumic.apk dist/virtumic-arm64.apk
-    - bazel build --config=ci --android_platforms=//:x86_64 //virtumic-app:virtumic
+    - bazel build --config=ci --repo_env=VERSION="$VERSION" --android_platforms=//:x86_64 //virtumic-app:virtumic
     - cp bazel-bin/virtumic-app/virtumic.apk dist/virtumic-x86_64.apk
   rules:
     - *skip_on_schedule
@@ -650,7 +650,7 @@ release:app:
           --upload-file "$APK" \
           "$PKG_URL"
 
-        LINK_OBJ=$(jq -n --arg name "$BASENAME" --arg url "$PKG_URL" --arg link_type "package" '{name: $name, url: $url, link_type: $link_type}')
+        LINK_OBJ=$(jq -n --arg name "$BASENAME" --arg url "$PKG_URL" --arg direct_asset_path "/$BASENAME" --arg link_type "package" '{name: $name, url: $url, direct_asset_path: $direct_asset_path, link_type: $link_type}')
         ASSET_LINKS_JSON=$(echo "$ASSET_LINKS_JSON" | jq --argjson link "$LINK_OBJ" '. + [$link]')
       done
 
@@ -662,7 +662,7 @@ release:app:
             --upload-file "dist/$EXTRA" \
             "$EXTRA_URL"
 
-          LINK_OBJ=$(jq -n --arg name "$EXTRA" --arg url "$EXTRA_URL" --arg link_type "other" '{name: $name, url: $url, link_type: $link_type}')
+          LINK_OBJ=$(jq -n --arg name "$EXTRA" --arg url "$EXTRA_URL" --arg direct_asset_path "/$EXTRA" --arg link_type "other" '{name: $name, url: $url, direct_asset_path: $direct_asset_path, link_type: $link_type}')
           ASSET_LINKS_JSON=$(echo "$ASSET_LINKS_JSON" | jq --argjson link "$LINK_OBJ" '. + [$link]')
         fi
       done
