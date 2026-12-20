@@ -58,7 +58,6 @@ Multiple patches can be connected to the same handle for mixing.
 // Create a patch. Use start = true to begin streaming immediately.
 val patch = micHandle.sourceApp(
     uid = appUid,
-    presets = intArrayOf(MediaRecorder.AudioSource.MIC),
     start = true
 )
 

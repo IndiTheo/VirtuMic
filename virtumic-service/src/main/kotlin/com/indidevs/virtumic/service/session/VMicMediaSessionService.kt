@@ -134,7 +134,6 @@ class VMicMediaSessionService : MediaSessionService() {
                     orchestrator.sourceApp(
                         requestedMicId,
                         capturedAppUid,
-                        config?.targetPresets,
                         player.isPlaying
                     )
                 }

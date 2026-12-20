@@ -16,7 +16,7 @@ class VMicSessionOrchestratorTest {
 
     private class FakeHandle(override val mission: AudioMission) : VMicHandle {
         var closed = false
-        override fun sourceApp(uid: Int, presets: IntArray, start: Boolean): AudioPatch {
+        override fun sourceApp(uid: Int, start: Boolean): AudioPatch {
             TODO("Not yet implemented")
         }
         override fun createManualTrack() = null

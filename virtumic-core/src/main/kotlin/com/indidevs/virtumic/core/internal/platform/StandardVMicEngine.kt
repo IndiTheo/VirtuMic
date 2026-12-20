@@ -62,17 +62,10 @@ private class StandardVMicHandle(
         }
     }
 
-    override fun sourceApp(uid: Int, presets: IntArray, start: Boolean): AudioPatch {
+    override fun sourceApp(uid: Int, start: Boolean): AudioPatch {
         synchronized(lock) {
             Log.i(TAG, "sourceApp called for uid=$uid, start=$start")
-            val appMission = AudioMission(
-                format = mission.format,
-                presets = presets,
-                targetUids = mission.targetUids,
-                excludedUids = mission.excludedUids,
-                timeoutMillis = mission.timeoutMillis
-            )
-            return StandardAudioPatch(context, uid, appMission, this).also {
+            return StandardAudioPatch(context, uid, mission, this).also {
                 patches.add(it)
                 if (start) it.start()
             }

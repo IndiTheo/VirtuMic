@@ -34,7 +34,7 @@ interface VMicHandle : AutoCloseable {
      * Patches an app's output into this microphone automatically.
      * @param start If true, immediately starts the audio flow.
      */
-    fun sourceApp(uid: Int, presets: IntArray, start: Boolean = false): AudioPatch
+    fun sourceApp(uid: Int, start: Boolean = false): AudioPatch
 
     /**
      * Creates an [AudioTrack] for manual PCM injection (e.g. Files).

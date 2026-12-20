@@ -44,8 +44,7 @@ internal class VMicSessionOrchestrator(private val engineProvider: () -> VMicEng
         var mediaSession: MediaSession? = null,
         @Volatile var micHandle: VMicHandle? = null,
         val patches: ConcurrentHashMap<Int, AudioPatch> = ConcurrentHashMap(),
-        var capturedAppUid: Int = -1,
-        var targetPresets: IntArray? = null
+        var capturedAppUid: Int = -1
     ) {
         fun clearPatches() {
             patches.values.forEach { it.close() }
@@ -114,16 +113,10 @@ internal class VMicSessionOrchestrator(private val engineProvider: () -> VMicEng
      * Sources audio from a target app into the virtual mic. Replaces any previous patch on that UID.
      * Stores recorded app UID and presets to ensure atomic start upon play().
      */
-    fun sourceApp(
-        micId: String,
-        capturedAppUid: Int,
-        targetPresets: IntArray?,
-        isPlaying: Boolean
-    ) {
+    fun sourceApp(micId: String, capturedAppUid: Int, isPlaying: Boolean) {
         val s = getOrCreateSession(micId)
         synchronized(s) {
             s.capturedAppUid = capturedAppUid
-            s.targetPresets = targetPresets
 
             val handle = requireHandle(micId, s)
             if (s.patches.containsKey(capturedAppUid)) {
@@ -133,9 +126,8 @@ internal class VMicSessionOrchestrator(private val engineProvider: () -> VMicEng
                 }
                 return
             }
-            val presets = targetPresets ?: com.indidevs.virtumic.core.AudioMission.DEFAULT_PRESETS
             s.clearPatches()
-            s.patches[capturedAppUid] = handle.sourceApp(capturedAppUid, presets, isPlaying)
+            s.patches[capturedAppUid] = handle.sourceApp(capturedAppUid, isPlaying)
         }
     }
 
@@ -143,7 +135,7 @@ internal class VMicSessionOrchestrator(private val engineProvider: () -> VMicEng
         val s = sessions[micId] ?: return
         synchronized(s) {
             if (s.patches.isEmpty() && s.capturedAppUid > -1) {
-                sourceApp(micId, s.capturedAppUid, s.targetPresets, true)
+                sourceApp(micId, s.capturedAppUid, true)
             } else {
                 s.patches.values.forEach { it.start() }
             }
@@ -163,7 +155,6 @@ internal class VMicSessionOrchestrator(private val engineProvider: () -> VMicEng
         synchronized(s) {
             s.closeMicHandle()
             s.capturedAppUid = -1
-            s.targetPresets = null
         }
     }
 
