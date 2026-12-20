@@ -5,6 +5,10 @@ load("@rules_kotlin//kotlin:core.bzl", "kt_compiler_plugin")
 load("@rules_pkg//pkg:mappings.bzl", "pkg_files")
 load("@rules_pkg//pkg:zip.bzl", "pkg_zip")
 load("//tools/bazel:android_test.bzl", "android_test_suite")
+load("@versions//:versions.bzl", "PUBLISHED_VERSION")
+load("//tools:module_prop.bzl", "compute_version_code")
+
+VIRTUMIC_VERSION_CODE = str(compute_version_code(PUBLISHED_VERSION, "0"))
 
 # Common dependencies shared by both lib variants (local tip-of-tree and pinned-core)
 VIRTUMIC_APP_COMMON_DEPS = [
@@ -84,6 +88,8 @@ android_binary(
         "minSdkVersion": "31",
         "targetSdkVersion": "37",
         "applicationId": "com.indidevs.virtumic",
+        "versionCode": VIRTUMIC_VERSION_CODE,
+        "versionName": PUBLISHED_VERSION,
     },
 )
 
