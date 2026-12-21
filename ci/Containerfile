@@ -11,6 +11,7 @@ RUN apt-get update && apt-get install -y \
     python3 \
     jq \
     libncurses6 \
+    openjdk-21-jre-headless \
     && rm -rf /var/lib/apt/lists/*
 
 # Install mise for hermetic tool management
@@ -30,3 +31,12 @@ RUN mise trust .mise.toml && \
     rm -rf /root/.local/share/mise/downloads/* && \
     rm -rf /root/.cache/mise/* && \
     mise x -- bash -c 'rm -rf $ANDROID_HOME/temp/*'
+
+# Bake in Bazel's standalone disk-cache GC tool (version from .bazelversion)
+COPY .bazelversion /tmp/.bazelversion
+RUN BAZEL_VERSION=$(tr -d '[:space:]' < /tmp/.bazelversion) \
+ && curl -fsSL "https://github.com/bazelbuild/bazel/archive/refs/tags/${BAZEL_VERSION}.tar.gz" | tar xz -C /tmp \
+ && cd "/tmp/bazel-${BAZEL_VERSION}" && bazel build //src/tools/diskcache:gc \
+ && cp bazel-bin/src/tools/diskcache/gc /usr/local/bin/bazel-diskcache-gc \
+ && cp -rL bazel-bin/src/tools/diskcache/gc.runfiles /usr/local/bin/bazel-diskcache-gc.runfiles \
+ && rm -rf "/tmp/bazel-${BAZEL_VERSION}" ~/.cache/bazel /tmp/.bazelversion

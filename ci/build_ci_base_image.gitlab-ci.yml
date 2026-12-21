@@ -12,6 +12,7 @@ build_ci_base_image:
         - ci/Containerfile
         - ci/.containerignore
         - ci/build-mise.toml
+        - .bazelversion
   script:
     - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - buildah build --ignorefile ci/.containerignore -t $CI_BASE_IMAGE -f ci/Containerfile .

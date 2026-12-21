@@ -86,6 +86,9 @@ stages:
     paths:
       - .bazel-cache/
     policy: $BAZEL_CACHE_POLICY
+  before_script:
+    - eval "$(mise activate bash --quiet)"
+    - '[ ! -d .bazel-cache ] || JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 bazel-diskcache-gc --disk_cache=$CI_PROJECT_DIR/.bazel-cache --max_size=25G'
 
 .core_changes: &core_changes
   - virtumic-core/**/*
@@ -327,8 +330,6 @@ build:app:
 build_docs:
   extends: .build_base
   stage: docs
-  before_script:
-    - eval "$(mise activate bash --quiet)"
   script:
     - bazel build --config=ci //virtumic-core:docs //virtumic-service:docs
     - mkdir -p build/docs/core build/docs/service
@@ -417,8 +418,6 @@ stage_maven:core:
     - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
-  before_script:
-    - eval "$(mise activate bash --quiet)"
   script:
     - |
       if [ -f ./release.env ]; then
@@ -451,8 +450,6 @@ stage_maven:service:
     - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
-  before_script:
-    - eval "$(mise activate bash --quiet)"
   script:
     - |
       if [ -f ./release.env ]; then
