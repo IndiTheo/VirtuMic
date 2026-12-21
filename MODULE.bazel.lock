@@ -262,7 +262,6 @@
     "https://bcr.bazel.build/modules/rules_java/8.9.0/MODULE.bazel": "e17c876cb53dcd817b7b7f0d2985b710610169729e8c371b2221cacdcd3dce4a",
     "https://bcr.bazel.build/modules/rules_java/9.1.0/MODULE.bazel": "ee63f27e36a3fada80342869361182f120a9819c74320e8e65b1e04ba0cd7a9d",
     "https://bcr.bazel.build/modules/rules_java/9.3.0/MODULE.bazel": "f657c72d65ac449caae9abf2e68e66c0d36f9416848c4c4903d0b3234229e7f2",
-    "https://bcr.bazel.build/modules/rules_java/9.9.0/MODULE.bazel": "6b2092957b4849ffcbb84d5c7fe0d5a4582f5e3062bc84d607122ac4ef832e55",
     "https://bcr.bazel.build/modules/rules_jvm_external/4.4.2/MODULE.bazel": "a56b85e418c83eb1839819f0b515c431010160383306d13ec21959ac412d2fe7",
     "https://bcr.bazel.build/modules/rules_jvm_external/5.1/MODULE.bazel": "33f6f999e03183f7d088c9be518a63467dfd0be94a11d0055fe2d210f89aa909",
     "https://bcr.bazel.build/modules/rules_jvm_external/5.2/MODULE.bazel": "d9351ba35217ad0de03816ef3ed63f89d411349353077348a45348b096615036",
@@ -373,7 +372,7 @@
   "moduleExtensions": {
     "//tools:versions.bzl%versions_extension": {
       "general": {
-        "bzlTransitiveDigest": "Pou+Iqbxo7jnPnbJJgab4IYcKlNUJwW7/NZ9dhALNQ0=",
+        "bzlTransitiveDigest": "JGCL8FpweNgkgLCUp4jCTANEsqXXtjLaQgG8CJYpusA=",
         "usagesDigest": "v8kfdSh56ZmYHntRT19rhHN4ZhGiojUIItarCEY1mpA=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
