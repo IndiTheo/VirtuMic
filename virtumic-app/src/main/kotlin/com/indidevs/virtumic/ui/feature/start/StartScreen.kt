@@ -183,7 +183,7 @@ private fun StartScreenContent(
             horizontalArrangement = Arrangement.spacedBy(spacing, Alignment.Start)
         ) {
             StateIndicator(
-                label = "Privilege Host",
+                label = "Privileged",
                 color = when (privilegeStatus) {
                     StreamingPrivilege.READY -> Color.Green
                     StreamingPrivilege.STARTING -> Color.Yellow
