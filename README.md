@@ -4,7 +4,9 @@
 
 **The General Purpose Virtual Microphone for Android™.**
 
-<img src="assets/images/logo.png" alt="VirtuMic Logo Image" width="200" height="200"/>
+<img src="assets/images/logo.png" alt="VirtuMic Logo Image" width="200" height="200"/><br/><br/>
+
+<a href="https://github.com/IndiTheo/VirtuMic/releases/latest"><img src="https://img.shields.io/github/v/release/IndiTheo/VirtuMic?label=&color=blue" alt="Latest App Release"></a> <a href="https://central.sonatype.com/artifact/com.indidevs.android.virtumic/virtumic-core"><img src="https://img.shields.io/maven-central/v/com.indidevs.android.virtumic/virtumic-core?label=core&color=blue" alt="Core Latest Release"></a> <a href="https://central.sonatype.com/artifact/com.indidevs.android.virtumic/virtumic-service"><img src="https://img.shields.io/maven-central/v/com.indidevs.android.virtumic/virtumic-service?label=service&color=blue" alt="Service Latest Release"></a>
 
 </div>
 
@@ -16,9 +18,19 @@ as a live microphone feed.
 
 ## Download App
 
-### [Releases](https://gitlab.com/IndiDevs/VirtuMic/-/releases)
+<div align="center" style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+  <a href="https://gitlab.com/IndiDevs/VirtuMic/-/releases">
+    <img src="assets/badges/get-on-gitlab-dark.svg" alt="Get it on GitLab" height="80">
+  </a>
 
-#### [Mirror](https://github.com/IndiTheo/VirtuMic/releases)
+  <a href="https://github.com/IndiTheo/VirtuMic/releases/latest">
+    <img src="assets/badges/get-on-github-dark.svg" alt="Get it on GitHub" height="80">
+  </a>
+
+  <a href="obtainium://app/%7B%22id%22%3A%22com.indidevs.virtumic%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FIndiTheo%2FVirtuMic%22%2C%22author%22%3A%22IndiDevs%22%2C%22name%22%3A%22VirtuMic%22%2C%22preferredApkIndex%22%3A0%2C%22overrideSource%22%3A%22GitHub%22%2C%22additionalSettings%22%3A%22%7B%5C%22filterReleaseTitlesByRegEx%5C%22%3A%20%5C%22VirtuMic%20App%5C%22%2C%20%5C%22fallbackToOlderReleases%5C%22%3A%20true%2C%20%5C%22autoApkFilterByArch%5C%22%3A%20true%7D%22%7D">
+    <img src="assets/badges/get_on_ium_updater.svg" alt="Get it via *ium Updater" height="80">
+  </a>
+</div>
 
 ## Requirements
 

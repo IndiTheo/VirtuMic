@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="646" height="250" viewBox="0 0 646 250">
+    <rect x="43" y="43" width="560" height="164" rx="20" ry="20" fill="#000000" stroke="#a6a6a6" stroke-width="4"/>
+    <path d="M 116 73 H 146 V 126 H 176 L 131 179 L 86 126 H 116 Z" fill="#ffffff"/>
+    <text x="219" y="96" fill="#ffffff" font-family="sans-serif" font-size="32" font-weight="600" letter-spacing="1">GET IT VIA</text>
+    <text x="219" y="175" fill="#ffffff" font-family="sans-serif" font-size="58" font-weight="700">*ium Updater</text>
+</svg>
