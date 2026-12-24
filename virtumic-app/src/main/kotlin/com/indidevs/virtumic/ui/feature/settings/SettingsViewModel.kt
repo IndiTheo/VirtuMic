@@ -36,7 +36,10 @@ data class SettingsUiState(
 
     // Customization State
     val notificationConfig: NotificationCustomizationConfig = NotificationCustomizationConfig(),
-    val showNotificationCustomization: Boolean = false
+    val showNotificationCustomization: Boolean = false,
+
+    // Debugging State
+    val isTraceCollectionEnabled: Boolean = false
 )
 
 class SettingsViewModel(
@@ -64,6 +67,7 @@ class SettingsViewModel(
             val matchSampleRate = settingsRepository.isMatchSampleRateEnabled()
             val matchChannels = settingsRepository.isMatchChannelsEnabled()
             val presets = settingsRepository.getPreferredCapturePresets()
+            val traceCollectionEnabled = settingsRepository.isTraceCollectionEnabled()
 
             _uiState.update {
                 it.copy(
@@ -74,7 +78,8 @@ class SettingsViewModel(
                     sampleRate = format.sampleRate,
                     channelMask = format.channelMask,
                     capturePresets = presets,
-                    notificationConfig = notifConfig
+                    notificationConfig = notifConfig,
+                    isTraceCollectionEnabled = traceCollectionEnabled
                 )
             }
         }
@@ -109,6 +114,22 @@ class SettingsViewModel(
             _uiState.update {
                 it.copy(
                     isMatchChannelsEnabled = enabled
+                )
+            }
+        }
+    }
+
+    fun setTraceCollectionEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setTraceCollectionEnabled(enabled)
+            _uiState.update {
+                it.copy(
+                    isTraceCollectionEnabled = enabled
+                )
+            }
+            if (enabled) {
+                com.indidevs.virtumic.troubleshooting.TroubleshootingLauncher.init(
+                    appContainer.context
                 )
             }
         }

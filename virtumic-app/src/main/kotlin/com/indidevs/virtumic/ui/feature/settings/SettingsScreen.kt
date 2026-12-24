@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AudioFile
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SettingsInputComponent
 import androidx.compose.material.icons.filled.Tune
@@ -102,6 +103,18 @@ fun SettingsScreen(
                     subtitle = { Text("Customize titles and artist/description lines") },
                     icon = { Icon(Icons.Default.Tune, contentDescription = null) },
                     onClick = viewModel::onCustomizationClick
+                )
+            }
+        }
+
+        item {
+            SettingsGroup(title = { Text("Troubleshooting") }) {
+                SettingsSwitch(
+                    title = { Text("Trace Collection") },
+                    subtitle = { Text("Capture app logs and crash reports") },
+                    state = uiState.isTraceCollectionEnabled,
+                    icon = { Icon(Icons.Default.BugReport, contentDescription = null) },
+                    onCheckedChange = viewModel::setTraceCollectionEnabled
                 )
             }
         }

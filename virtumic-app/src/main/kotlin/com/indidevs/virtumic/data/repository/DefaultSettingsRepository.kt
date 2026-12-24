@@ -45,6 +45,7 @@ class DefaultSettingsRepository(
         private const val KEY_MATCH_CHANNELS = "audio_match_channels"
         private const val KEY_CAPTURE_PRESETS = "audio_capture_presets"
         private const val KEY_AUTO_START = "auto_start_streaming"
+        private const val KEY_TRACE_COLLECTION_ENABLED = "trace_collection_enabled"
 
         // Notification Customization Keys
         private const val KEY_FILE_TITLE_PRIMARY = "notif_file_title_primary"
@@ -332,5 +333,13 @@ class DefaultSettingsRepository(
         } catch (_: Exception) {
             defaultVal
         }
+    }
+
+    override suspend fun isTraceCollectionEnabled(): Boolean = withContext(ioDispatcher) {
+        prefs.getBoolean(KEY_TRACE_COLLECTION_ENABLED, false)
+    }
+
+    override suspend fun setTraceCollectionEnabled(enabled: Boolean) = withContext(ioDispatcher) {
+        prefs.edit().putBoolean(KEY_TRACE_COLLECTION_ENABLED, enabled).apply()
     }
 }

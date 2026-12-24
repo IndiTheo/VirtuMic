@@ -39,6 +39,7 @@ VIRTUMIC_APP_COMMON_DEPS = [
     "@android//:androidx_annotation_annotation",
     "@android//:com_google_guava_guava",
     "@android//:com_github_alorma_compose_settings_ui_tiles_android",
+    "@android//:com_msabhi_logsense",
 ]
 
 kt_compiler_plugin(
@@ -82,6 +83,7 @@ kt_android_library(
 android_binary(
     name = "virtumic",
     manifest = "src/main/AndroidManifest.xml",
+    resource_files = glob(["src/main/res/**"], allow_empty = True),
     deps = [":virtumic-app-lib"],
     visibility = ["//visibility:public"],
     manifest_values = {

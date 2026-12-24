@@ -7,6 +7,7 @@ import com.indidevs.virtumic.core.VMicEngine
 import com.indidevs.virtumic.data.repository.DefaultSettingsRepository
 import com.indidevs.virtumic.dependencies.VMicAppContainer
 import com.indidevs.virtumic.service.integration.VMicEngineProvider
+import com.indidevs.virtumic.troubleshooting.TroubleshootingLauncher
 import java.security.Security
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -46,10 +47,13 @@ class MicApplication : Application(), VMicEngineProvider {
             priority = 100
         )
 
-        // Sync initial privilege mode from settings and detect system module
+        // Sync initial privilege mode and trace collection from settings and detect system module
         applicationScope.launch(Dispatchers.IO) {
             val settings = DefaultSettingsRepository(this@MicApplication)
             PrivilegeHub.initialize(settings.getPrivilegeMode())
+            if (settings.isTraceCollectionEnabled()) {
+                TroubleshootingLauncher.init(this@MicApplication)
+            }
         }
 
         // Manage engine lifecycle based on privilege status

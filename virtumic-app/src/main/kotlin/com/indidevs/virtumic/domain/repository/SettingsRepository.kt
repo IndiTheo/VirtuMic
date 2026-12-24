@@ -163,4 +163,14 @@ interface SettingsRepository {
      * Sets the notification customization configuration.
      */
     suspend fun setNotificationCustomization(config: NotificationCustomizationConfig)
+
+    /**
+     * Returns whether trace collection is enabled.
+     */
+    suspend fun isTraceCollectionEnabled(): Boolean
+
+    /**
+     * Sets whether trace collection is enabled.
+     */
+    suspend fun setTraceCollectionEnabled(enabled: Boolean)
 }

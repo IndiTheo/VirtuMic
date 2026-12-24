@@ -24,7 +24,6 @@ build:ci --compilation_mode=opt
 build:ci --disk_cache=.bazel-cache
 build:ci --experimental_disk_cache_gc_max_size=30G
 build:ci --experimental_disk_cache_gc_idle_delay=30s
-build:ci --repository_cache=.bazel-repo-cache
 build:ci --repo_contents_cache=
 build:ci --announce_rc
 

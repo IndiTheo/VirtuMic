@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">VirtuMic</string>
+    <string name="logsense_name">Troubleshooting</string>
 </resources>

@@ -127,6 +127,7 @@ maven.install(
         "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0",
         "io.mockk:mockk-jvm:1.14.13",
         "com.github.alorma.compose-settings:ui-tiles-android:3.1.0",
+        "com.msabhi:logsense:0.7.5",
     ],
     repositories = [
         "https://maven-central.storage-download.googleapis.com/maven2",

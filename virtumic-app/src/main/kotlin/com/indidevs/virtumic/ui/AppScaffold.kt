@@ -43,6 +43,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.indidevs.virtumic.R
+import com.indidevs.virtumic.ui.component.TroubleshootingMenuAction
 import com.indidevs.virtumic.ui.feature.settings.SettingsScreen
 import com.indidevs.virtumic.ui.feature.start.StartScreen
 
@@ -63,7 +64,6 @@ fun AppScaffold(modifier: Modifier = Modifier) {
     val startSection = Section.START
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: startSection.route
 
@@ -90,7 +90,11 @@ fun AppScaffold(modifier: Modifier = Modifier) {
                                 modifier = Modifier
                                     .size(32.dp)
                                     .clip(CircleShape)
-                                    .background(colorResource(id = R.color.ic_launcher_background)),
+                                    .background(
+                                        colorResource(
+                                            id = R.color.ic_launcher_background
+                                        )
+                                    ),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Image(
@@ -106,6 +110,9 @@ fun AppScaffold(modifier: Modifier = Modifier) {
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(title)
                         }
+                    },
+                    actions = {
+                        TroubleshootingMenuAction()
                     }
                 )
             },

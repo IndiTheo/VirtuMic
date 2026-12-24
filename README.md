@@ -174,6 +174,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for directions.
 ## Acknowledgements
 
 - [flyfishxu / Kadb](https://github.com/flyfishxu/Kadb) library
+- [abhimuktheeswarar / LogSense](https://github.com/abhimuktheeswarar/LogSense) library for on-device log capture and troubleshooting
 - prominent [POC](https://github.com/Genymobile/scrcpy/issues/3880#issuecomment-1595722119) in the
   field by [yume-chan](https://github.com/yume-chan)
 - [Taming Bazel Dependency Conflicts: An Android Case Study / Taufik Amaryansyah](https://medium.com/@taufik.amary/taming-bazel-dependency-conflicts-an-android-case-study-44b7926839be)

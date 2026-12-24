@@ -7,7 +7,7 @@
 
     ["androidx.activity:activity:1.9.0@aar","46fc8e842d9a4e030dfd9e108c3bc08310f922bd7421f29f67dcaaa4adac3764",-391120333],
 
-    ["androidx.annotation:annotation-experimental:1.4.1@aar","6bd4c7c7476f8260cd3bdbb81183583e93fc9f790c27dea7dc314181cbf87aa0",-814002142],
+    ["androidx.annotation:annotation-experimental:1.5.0@aar","02b0a4256618f85386c92e5cec166dc7f300820888a290227a3c0c65b82cbb36",178879573],
 
     ["androidx.annotation:annotation-jvm:1.10.0","ddd072ddbb553178e205517ce777b2f05aa9e412982d9ecb4eedc74f1212f697",406205558],
 
@@ -211,6 +211,14 @@
 
     ["androidx.profileinstaller:profileinstaller:1.4.0@aar","d502141fcce902430f62b674c32aecd0f75262e7ee2cd15c74adb617cd13130a",-1300254841],
 
+    ["androidx.room:room-common-jvm:2.8.4","dc7b4e1a75a790f29c97afd5516b8bf8002d9b6e83e295bc569b33566f3b1ec0",-649448461],
+
+    ["androidx.room:room-common:2.8.4","408ff8461ddd90c591f2b38d535e5c262276d1c0115b0cdf65880413051b4305",-1771106467],
+
+    ["androidx.room:room-runtime-android:2.8.4@aar","3293575082024fa0a92b081c4e2d0609f14b5c109635ec227bc509db141a4e20",1032434611],
+
+    ["androidx.room:room-runtime:2.8.4@aar","5bdd0e2af35a30412d0ab89ba6bd521b6fb91d8fcb072ac27d0e4fa625bfcc95",-509873685],
+
     ["androidx.savedstate:savedstate-android:1.3.3@aar","3d40baf742e6bdc90ada4650502e1d08c55cb5d8c045870d2c7c6d89f237d064",-565502088],
 
     ["androidx.savedstate:savedstate-compose-android:1.3.3@aar","ec3c09338a005136697824e8ca52ebb4a51b055258e670d4bd2e1f992e32945e",403320634],
@@ -222,6 +230,14 @@
     ["androidx.savedstate:savedstate:1.3.2@aar","85ea36f18a33c4acf6ed62747a1b4cbef191f218121ab37a51175d82c5be89ad",-1254031618,{"requests":[{"force_version":true}]}],
 
     ["androidx.security:security-crypto:1.1.0-alpha06@aar","976111170b3f13d2f0f9457d9f9f579347143cb65c054265906d33c7618a4c2a",2039621751],
+
+    ["androidx.sqlite:sqlite-android:2.6.2@aar","514f8de4f7bdba2fa8d748d2b22fdcdfb623bd3770a667bf0adc0ad259f03ed2",230395602],
+
+    ["androidx.sqlite:sqlite-framework-android:2.6.2@aar","b19125c7fff34222e0f380361fc179ab214e4d82e1a50b0c068ca26c851a6231",482389224],
+
+    ["androidx.sqlite:sqlite-framework:2.6.2@aar","2ee94f32a637effbe3532419298ec681e4fe0774d5d96fa3d2402a7f59071291",2085038553],
+
+    ["androidx.sqlite:sqlite:2.6.2@aar","2dadc048dd87a0d3d15809c85f5bee32f597a4ccbb0ec88e287bea46336f3bb8",-548704455],
 
     ["androidx.startup:startup-runtime:1.1.1@aar","e0a6329a371262fe4c450372b70fdaf33b769ef6917094723787cfce896b1dd3",-21131811],
 
@@ -294,6 +310,8 @@
     ["com.indidevs.android:adbeesh:0.1.0-beta-2@aar","9d0193c83dd172f2cc761ca315f7f86a06f104e7b9c56bef3fb1bdc555d449f7",-1020121418,{"requests":[{"force_version":true}]}],
 
     ["com.indidevs.android:shellom:0.2.0-beta-2@aar","e1b9019e8c81d4fcd8d75c3d7710dd748f5532dbeef7e808bfed36110349a887",-1988454759,{"requests":[{"force_version":true}]}],
+
+    ["com.msabhi:logsense:0.7.5@aar","3d7e0a00b65a0874a4eecb5198dde15e98b53e49695e62bca0c95dd16ae8e993",-287300402,{"requests":[{"force_version":true}]}],
 
     ["com.squareup.okio:okio-jvm:3.17.0","3b13dcc3e1573047c2d507fc4f7fcb0bb0cbcd9d395da21d20e09406e2cd6a73",1312464480],
 
@@ -395,9 +413,9 @@
 
     ["org.jetbrains.kotlin:kotlin-stdlib:2.4.21","bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3",1912897330],
 
-    ["org.jetbrains.kotlinx:atomicfu-jvm:0.23.2","101ff43ff563fca167af5ade98c3b69bf569010eab745013b84d8955034d3b3c",186190466],
+    ["org.jetbrains.kotlinx:atomicfu-jvm:0.27.0","2b68464170070a8b085d8a7224c7c002dbd65ea14e1f8b97a9605115a252f7fb",1250653358],
 
-    ["org.jetbrains.kotlinx:atomicfu:0.23.2","5e92aedc028a7072aaae44374e31165f23fe22b11e79b99600b90d2e0275c194",-745784775],
+    ["org.jetbrains.kotlinx:atomicfu:0.27.0","a2237ad91a3d36494ffb2556f4c59889c81f7ae3b5efb445d12ecd090b37c6e9",-184071685],
 
     ["org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0","c2cb206d27017c7d1bf5ff179787397543d13748dbabb0d7237e1585e0b29044",-1303626464,{"requests":[{"force_version":true}]}],
 
@@ -1191,6 +1209,39 @@
       "androidx.startup:startup-runtime:aar",
       "com.google.guava:listenablefuture"
     ],
+    "androidx.room:room-common": [
+      "androidx.annotation:annotation",
+      "androidx.room:room-common-jvm",
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "androidx.room:room-common-jvm": [
+      "androidx.annotation:annotation-jvm",
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "androidx.room:room-runtime-android:aar": [
+      "androidx.annotation:annotation-experimental:aar",
+      "androidx.annotation:annotation-jvm",
+      "androidx.arch.core:core-runtime:aar",
+      "androidx.collection:collection-jvm",
+      "androidx.room:room-common-jvm",
+      "androidx.sqlite:sqlite-android:aar",
+      "androidx.sqlite:sqlite-framework-android:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-android",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core",
+      "org.jspecify:jspecify"
+    ],
+    "androidx.room:room-runtime:aar": [
+      "androidx.annotation:annotation",
+      "androidx.collection:collection",
+      "androidx.room:room-common",
+      "androidx.room:room-runtime-android:aar",
+      "androidx.sqlite:sqlite-framework:aar",
+      "androidx.sqlite:sqlite:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:atomicfu",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+    ],
     "androidx.savedstate:savedstate-android:aar": [
       "androidx.annotation:annotation-jvm",
       "androidx.core:core-ktx:aar",
@@ -1227,6 +1278,26 @@
       "androidx.annotation:annotation",
       "androidx.collection:collection",
       "com.google.crypto.tink:tink-android"
+    ],
+    "androidx.sqlite:sqlite-android:aar": [
+      "androidx.annotation:annotation-jvm",
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "androidx.sqlite:sqlite-framework-android:aar": [
+      "androidx.annotation:annotation-jvm",
+      "androidx.sqlite:sqlite-android:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "androidx.sqlite:sqlite-framework:aar": [
+      "androidx.annotation:annotation",
+      "androidx.sqlite:sqlite-framework-android:aar",
+      "androidx.sqlite:sqlite:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "androidx.sqlite:sqlite:aar": [
+      "androidx.annotation:annotation",
+      "androidx.sqlite:sqlite-android:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib"
     ],
     "androidx.startup:startup-runtime:aar": [
       "androidx.annotation:annotation",
@@ -1377,6 +1448,16 @@
       "org.jetbrains.kotlin:kotlin-stdlib",
       "org.jetbrains.kotlinx:kotlinx-coroutines-android",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+    ],
+    "com.msabhi:logsense:aar": [
+      "androidx.activity:activity-compose:aar",
+      "androidx.compose.material3:material3:aar",
+      "androidx.compose.ui:ui-tooling-preview:aar",
+      "androidx.compose.ui:ui:aar",
+      "androidx.core:core-ktx:aar",
+      "androidx.room:room-runtime:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-android"
     ],
     "com.squareup.okio:okio": [
       "com.squareup.okio:okio-jvm"
@@ -1879,12 +1960,20 @@
       "androidx.navigationevent:navigationevent:aar",
       "androidx.print:print:aar",
       "androidx.profileinstaller:profileinstaller:aar",
+      "androidx.room:room-common",
+      "androidx.room:room-common-jvm",
+      "androidx.room:room-runtime-android:aar",
+      "androidx.room:room-runtime:aar",
       "androidx.savedstate:savedstate-android:aar",
       "androidx.savedstate:savedstate-compose-android:aar",
       "androidx.savedstate:savedstate-compose:aar",
       "androidx.savedstate:savedstate-ktx:aar",
       "androidx.savedstate:savedstate:aar",
       "androidx.security:security-crypto:aar",
+      "androidx.sqlite:sqlite-android:aar",
+      "androidx.sqlite:sqlite-framework-android:aar",
+      "androidx.sqlite:sqlite-framework:aar",
+      "androidx.sqlite:sqlite:aar",
       "androidx.startup:startup-runtime:aar",
       "androidx.test.espresso:espresso-idling-resource:aar",
       "androidx.test.ext:junit:aar",
@@ -1921,6 +2010,7 @@
       "com.ibm.icu:icu4j",
       "com.indidevs.android:adbeesh:aar",
       "com.indidevs.android:shellom:aar",
+      "com.msabhi:logsense:aar",
       "com.squareup.okio:okio",
       "com.squareup.okio:okio-jvm",
       "dev.rikka.shizuku:aidl:aar",
@@ -2110,12 +2200,20 @@
       "androidx.navigationevent:navigationevent:aar",
       "androidx.print:print:aar",
       "androidx.profileinstaller:profileinstaller:aar",
+      "androidx.room:room-common",
+      "androidx.room:room-common-jvm",
+      "androidx.room:room-runtime-android:aar",
+      "androidx.room:room-runtime:aar",
       "androidx.savedstate:savedstate-android:aar",
       "androidx.savedstate:savedstate-compose-android:aar",
       "androidx.savedstate:savedstate-compose:aar",
       "androidx.savedstate:savedstate-ktx:aar",
       "androidx.savedstate:savedstate:aar",
       "androidx.security:security-crypto:aar",
+      "androidx.sqlite:sqlite-android:aar",
+      "androidx.sqlite:sqlite-framework-android:aar",
+      "androidx.sqlite:sqlite-framework:aar",
+      "androidx.sqlite:sqlite:aar",
       "androidx.startup:startup-runtime:aar",
       "androidx.test.espresso:espresso-idling-resource:aar",
       "androidx.test.ext:junit:aar",
@@ -2152,6 +2250,7 @@
       "com.ibm.icu:icu4j",
       "com.indidevs.android:adbeesh:aar",
       "com.indidevs.android:shellom:aar",
+      "com.msabhi:logsense:aar",
       "com.squareup.okio:okio",
       "com.squareup.okio:okio-jvm",
       "dev.rikka.shizuku:aidl:aar",
@@ -2341,12 +2440,20 @@
       "androidx.navigationevent:navigationevent:aar",
       "androidx.print:print:aar",
       "androidx.profileinstaller:profileinstaller:aar",
+      "androidx.room:room-common",
+      "androidx.room:room-common-jvm",
+      "androidx.room:room-runtime-android:aar",
+      "androidx.room:room-runtime:aar",
       "androidx.savedstate:savedstate-android:aar",
       "androidx.savedstate:savedstate-compose-android:aar",
       "androidx.savedstate:savedstate-compose:aar",
       "androidx.savedstate:savedstate-ktx:aar",
       "androidx.savedstate:savedstate:aar",
       "androidx.security:security-crypto:aar",
+      "androidx.sqlite:sqlite-android:aar",
+      "androidx.sqlite:sqlite-framework-android:aar",
+      "androidx.sqlite:sqlite-framework:aar",
+      "androidx.sqlite:sqlite:aar",
       "androidx.startup:startup-runtime:aar",
       "androidx.test.espresso:espresso-idling-resource:aar",
       "androidx.test.ext:junit:aar",
@@ -2383,6 +2490,7 @@
       "com.ibm.icu:icu4j",
       "com.indidevs.android:adbeesh:aar",
       "com.indidevs.android:shellom:aar",
+      "com.msabhi:logsense:aar",
       "com.squareup.okio:okio",
       "com.squareup.okio:okio-jvm",
       "dev.rikka.shizuku:aidl:aar",
@@ -2572,12 +2680,20 @@
       "androidx.navigationevent:navigationevent:aar",
       "androidx.print:print:aar",
       "androidx.profileinstaller:profileinstaller:aar",
+      "androidx.room:room-common",
+      "androidx.room:room-common-jvm",
+      "androidx.room:room-runtime-android:aar",
+      "androidx.room:room-runtime:aar",
       "androidx.savedstate:savedstate-android:aar",
       "androidx.savedstate:savedstate-compose-android:aar",
       "androidx.savedstate:savedstate-compose:aar",
       "androidx.savedstate:savedstate-ktx:aar",
       "androidx.savedstate:savedstate:aar",
       "androidx.security:security-crypto:aar",
+      "androidx.sqlite:sqlite-android:aar",
+      "androidx.sqlite:sqlite-framework-android:aar",
+      "androidx.sqlite:sqlite-framework:aar",
+      "androidx.sqlite:sqlite:aar",
       "androidx.startup:startup-runtime:aar",
       "androidx.test.espresso:espresso-idling-resource:aar",
       "androidx.test.ext:junit:aar",
@@ -2614,6 +2730,7 @@
       "com.ibm.icu:icu4j",
       "com.indidevs.android:adbeesh:aar",
       "com.indidevs.android:shellom:aar",
+      "com.msabhi:logsense:aar",
       "com.squareup.okio:okio",
       "com.squareup.okio:okio-jvm",
       "dev.rikka.shizuku:aidl:aar",
@@ -2803,12 +2920,20 @@
       "androidx.navigationevent:navigationevent:aar",
       "androidx.print:print:aar",
       "androidx.profileinstaller:profileinstaller:aar",
+      "androidx.room:room-common",
+      "androidx.room:room-common-jvm",
+      "androidx.room:room-runtime-android:aar",
+      "androidx.room:room-runtime:aar",
       "androidx.savedstate:savedstate-android:aar",
       "androidx.savedstate:savedstate-compose-android:aar",
       "androidx.savedstate:savedstate-compose:aar",
       "androidx.savedstate:savedstate-ktx:aar",
       "androidx.savedstate:savedstate:aar",
       "androidx.security:security-crypto:aar",
+      "androidx.sqlite:sqlite-android:aar",
+      "androidx.sqlite:sqlite-framework-android:aar",
+      "androidx.sqlite:sqlite-framework:aar",
+      "androidx.sqlite:sqlite:aar",
       "androidx.startup:startup-runtime:aar",
       "androidx.test.espresso:espresso-idling-resource:aar",
       "androidx.test.ext:junit:aar",
@@ -2845,6 +2970,7 @@
       "com.ibm.icu:icu4j",
       "com.indidevs.android:adbeesh:aar",
       "com.indidevs.android:shellom:aar",
+      "com.msabhi:logsense:aar",
       "com.squareup.okio:okio",
       "com.squareup.okio:okio-jvm",
       "dev.rikka.shizuku:aidl:aar",
@@ -3034,12 +3160,20 @@
       "androidx.navigationevent:navigationevent:aar",
       "androidx.print:print:aar",
       "androidx.profileinstaller:profileinstaller:aar",
+      "androidx.room:room-common",
+      "androidx.room:room-common-jvm",
+      "androidx.room:room-runtime-android:aar",
+      "androidx.room:room-runtime:aar",
       "androidx.savedstate:savedstate-android:aar",
       "androidx.savedstate:savedstate-compose-android:aar",
       "androidx.savedstate:savedstate-compose:aar",
       "androidx.savedstate:savedstate-ktx:aar",
       "androidx.savedstate:savedstate:aar",
       "androidx.security:security-crypto:aar",
+      "androidx.sqlite:sqlite-android:aar",
+      "androidx.sqlite:sqlite-framework-android:aar",
+      "androidx.sqlite:sqlite-framework:aar",
+      "androidx.sqlite:sqlite:aar",
       "androidx.startup:startup-runtime:aar",
       "androidx.test.espresso:espresso-idling-resource:aar",
       "androidx.test.ext:junit:aar",
@@ -3076,6 +3210,7 @@
       "com.ibm.icu:icu4j",
       "com.indidevs.android:adbeesh:aar",
       "com.indidevs.android:shellom:aar",
+      "com.msabhi:logsense:aar",
       "com.squareup.okio:okio",
       "com.squareup.okio:okio-jvm",
       "dev.rikka.shizuku:aidl:aar",
