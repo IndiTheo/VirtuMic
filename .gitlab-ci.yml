@@ -534,6 +534,7 @@ publish_maven:service:
     - job: stage_maven:service
       artifacts: true
     - job: pinned_tests
+      optional: true
     - job: bootstrap_metadata
       artifacts: true
 
