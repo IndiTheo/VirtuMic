@@ -467,25 +467,6 @@ stage_maven:service:
       - build/staging-deploy
     expire_in: 1 day
 
-pinned_tests:
-  extends: .build_base
-  stage: release
-  variables:
-    COMPONENT: "app"
-  needs:
-    - job: stage_maven:service
-      optional: true
-  rules:
-    - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes:
-        - MODULE.bazel
-      when: always
-  script:
-    - eval "$(mise activate bash --quiet)"
-    - bazel test --config=ci --config=pinned //virtumic-app:virtumic_app_tests_pinned_core
-
 .publish_maven_base:
   extends: .release_base
   stage: release
