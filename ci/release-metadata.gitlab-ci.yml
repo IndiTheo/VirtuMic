@@ -2,7 +2,7 @@
   - if: '$CI_PIPELINE_SOURCE == "schedule"'
     when: never
 
-# Pre-calculates versions and release notes for all components in two fast loops
+# Pre-calculates version tags for all components in one fast loop
 bootstrap_metadata:
   stage: bootstrap
   image: $CI_RELEASE_IMAGE
@@ -14,7 +14,6 @@ bootstrap_metadata:
   artifacts:
     name: "metadata-${CI_COMMIT_REF_NAME}"
     paths:
-      - dist/
       - release.env
     reports:
       dotenv: release.env
@@ -27,7 +26,6 @@ bootstrap_metadata:
     - !reference [.resolve_tag_func, script]
     - |
       rm -f release.env
-      mkdir -p dist
 
       # Pass 1: Resolve current published tags and next semver for all components
       for COMP in core service app; do
@@ -65,15 +63,39 @@ bootstrap_metadata:
         echo "${COMP_UPPER}_PRERELEASE_ORDINAL=$ORDINAL" >> release.env
       done
 
-      # Pass 2: Extract git-cliff changelogs and format upstream dependency sections
+# Computes final release notes for every component
+bootstrap_release:
+  stage: release
+  image: $CI_RELEASE_IMAGE
+  variables:
+    GIT_DEPTH: 0
+    GIT_STRATEGY: clone
+    MISE_CONFIG_FILE: "ci/release-mise.toml"
+  needs:
+    - job: bootstrap_metadata
+      artifacts: true
+  artifacts:
+    name: "release-notes-${CI_COMMIT_REF_NAME}"
+    paths:
+      - dist/release_notes_*.md
+    reports:
+      dotenv: release.env
+  rules:
+    - *skip_on_schedule
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - eval "$(mise activate bash --quiet)"
+    - !reference [.cliff_resolve, script]
+    - |
+      if [ -f ./release.env ]; then . ./release.env; fi
+
       for COMP in core service app; do
         COMP_UPPER=$(echo "$COMP" | tr '[:lower:]' '[:upper:]')
         TAG_VAR="${COMP_UPPER}_NEXT_TAG_NAME"
         TAG_NAME="${!TAG_VAR}"
+        NEXT_VER="${TAG_NAME#"${COMP}-v"}"
 
         generate_changelog "$COMP" "$TAG_NAME"
-        append_upstream_deps "$COMP"
-
-        NOTES_FILE="dist/release_notes_${COMP}.md"
-        printf '%s\n' "$DESCRIPTION" > "$NOTES_FILE"
+        assemble_release_notes "$COMP" "$TAG_NAME" "$NEXT_VER" "dist/release_notes_${COMP}.md"
       done

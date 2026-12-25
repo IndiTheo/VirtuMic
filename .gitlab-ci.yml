@@ -505,18 +505,7 @@ stage_maven:service:
       jq -n --arg name "Maven Central Artifact" --arg url "$MAVEN_CENTRAL_URL" --arg link_type "package" \
         '[{name: $name, url: $url, link_type: $link_type}]' > dist/asset_links.json
 
-      SAFE_VERSION="${NEXT_VERSION//-/--}"
 
-      NOTES_FILE="dist/release_notes_${COMPONENT}.md"
-      if [ -f "$NOTES_FILE" ]; then
-        TITLE_LINE=$(head -n 1 "$NOTES_FILE")
-        REST_NOTES=$(tail -n +2 "$NOTES_FILE")
-
-        BADGES="[![Release](https://img.shields.io/badge/Release-v${SAFE_VERSION}-blue)](${MAVEN_CENTRAL_URL}) [![Latest](https://img.shields.io/maven-central/v/com.indidevs.android.virtumic/virtumic-${COMPONENT}?label=Latest)](${MAVEN_CENTRAL_BASE_URL})"
-        VIEW_LINK="[View Version ${NEXT_VERSION} on Maven Central](${MAVEN_CENTRAL_URL})"
-
-        printf '%s\n\n%s\n%s\n\n%s\n' "$TITLE_LINE" "$BADGES" "$REST_NOTES" "$VIEW_LINK" > "$NOTES_FILE"
-      fi
   artifacts:
     when: always
     reports:
@@ -579,10 +568,11 @@ publish_maven:service:
     - |
       NOTES_FILE="dist/release_notes_${COMPONENT}.md"
       mkdir -p "$(dirname "$NOTES_FILE")"
-      printf '%s\n' "$DESCRIPTION" > "$NOTES_FILE"
+      generate_changelog "$COMPONENT" "$TAG_NAME"
+      assemble_release_notes "$COMPONENT" "$TAG_NAME" "$NEXT_VERSION" "$NOTES_FILE"
     - 'echo "Preview: Next tag for virtumic-$COMPONENT is $TAG_NAME (version $NEXT_VERSION)"'
     - echo "--- Changelog Preview ---"
-    - printf '%s\n' "$DESCRIPTION"
+    - cat "$NOTES_FILE"
     - echo "--- Changelog Preview End ---"
   rules:
     - *skip_on_schedule
@@ -601,6 +591,8 @@ release:app:
     COMPONENT: "app"
   needs:
     - job: bootstrap_metadata
+      artifacts: true
+    - job: bootstrap_release
       artifacts: true
     - job: sign:app
       artifacts: true
@@ -772,6 +764,8 @@ release:github:app:
   needs:
     - job: bootstrap_metadata
       artifacts: true
+    - job: bootstrap_release
+      artifacts: true
     - job: sign:app
       artifacts: true
   rules:
@@ -808,11 +802,10 @@ publish:github:app:
   variables:
     COMPONENT: "app"
   needs:
-    - job: bootstrap_metadata
-      artifacts: true
     - job: sign:app
       artifacts: true
     - job: release:github:app
+      artifacts: true
   rules:
     - *skip_on_schedule
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
@@ -899,6 +892,8 @@ release:github:core:
       artifacts: true
     - job: bootstrap_metadata
       artifacts: true
+    - job: bootstrap_release
+      artifacts: true
 
 publish:github:core:
   extends: .publish_github_base
@@ -906,9 +901,8 @@ publish:github:core:
   variables:
     COMPONENT: "core"
   needs:
-    - job: bootstrap_metadata
-      artifacts: true
     - job: release:github:core
+      artifacts: true
   rules:
     - *skip_on_schedule
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
@@ -924,6 +918,8 @@ release:github:service:
       artifacts: true
     - job: bootstrap_metadata
       artifacts: true
+    - job: bootstrap_release
+      artifacts: true
 
 publish:github:service:
   extends: .publish_github_base
@@ -931,9 +927,8 @@ publish:github:service:
   variables:
     COMPONENT: "service"
   needs:
-    - job: bootstrap_metadata
-      artifacts: true
     - job: release:github:service
+      artifacts: true
   rules:
     - *skip_on_schedule
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
@@ -964,6 +959,8 @@ release:core:
       artifacts: true
     - job: bootstrap_metadata
       artifacts: true
+    - job: bootstrap_release
+      artifacts: true
   rules:
     - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
@@ -977,6 +974,8 @@ release:service:
     - job: publish_maven:service
       artifacts: true
     - job: bootstrap_metadata
+      artifacts: true
+    - job: bootstrap_release
       artifacts: true
   rules:
     - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI

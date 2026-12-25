@@ -144,9 +144,57 @@
               local HEAD_SHA=$(git rev-parse --short HEAD)
               DEPS_TEXT="$(printf '\n\nBuilt against the tip-of-head monorepo at commit `%s`;' "$HEAD_SHA")${DEPS_TEXT}"
             fi
-            DESCRIPTION="${DESCRIPTION}$(printf '\n\n#### Upstream Dependencies%b' "$DEPS_TEXT")"
+            printf -- '---\n\n#### Upstream Dependencies%b' "$DEPS_TEXT"
           fi
         fi
+      }
+
+      maven_badges() {
+        local COMP="$1" NEXT_VER="$2"
+        local SAFE_VER="${NEXT_VER//-/--}"
+        local MAVEN_BASE="https://central.sonatype.com/artifact/com.indidevs.android.virtumic/virtumic-${COMP}"
+        local MAVEN_URL="${MAVEN_BASE}/${NEXT_VER}"
+        printf '%s\n' \
+          "[![Release](https://img.shields.io/badge/Release-v${SAFE_VER}-blue)](${MAVEN_URL}) [![Latest](https://img.shields.io/maven-central/v/com.indidevs.android.virtumic/virtumic-${COMP}?label=Latest)](${MAVEN_BASE})"
+      }
+
+      maven_view_link() {
+        local COMP="$1" NEXT_VER="$2"
+        local MAVEN_BASE="https://central.sonatype.com/artifact/com.indidevs.android.virtumic/virtumic-${COMP}"
+        local MAVEN_URL="${MAVEN_BASE}/${NEXT_VER}"
+        printf '%s\n' "[View Version ${NEXT_VER} on Maven Central](${MAVEN_URL})"
+      }
+
+      # Assemble complete release notes file
+      assemble_release_notes() {
+        local COMP="$1" TAG_NAME="$2" NEXT_VER="$3" NOTES_FILE="$4"
+
+        local TITLE_LINE CHANGELOG_BODY BADGES VIEW_LINK UPSTREAM_BLOCK
+
+        TITLE_LINE=$(head -n 1 <<< "$DESCRIPTION")
+        CHANGELOG_BODY=$(tail -n +2 <<< "$DESCRIPTION")
+        # Strip leading blank line from git-cliff output
+        CHANGELOG_BODY="${CHANGELOG_BODY#$'\n'}"
+
+
+        if [ "$COMP" != "app" ]; then
+          BADGES=$(maven_badges "$COMP" "$NEXT_VER")
+          VIEW_LINK=$(maven_view_link "$COMP" "$NEXT_VER")
+        fi
+        UPSTREAM_BLOCK=$(append_upstream_deps "$COMP")
+
+        mkdir -p "$(dirname "$NOTES_FILE")"
+        {
+          printf '%s\n\n' "$TITLE_LINE"
+          if [ "$COMP" != "app" ]; then
+            printf '%s\n\n' "$BADGES"
+          fi
+          printf '%s\n\n' "$CHANGELOG_BODY"
+          if [ "$COMP" != "app" ]; then
+            printf '%s\n\n' "$VIEW_LINK"
+          fi
+          printf '%s' "$UPSTREAM_BLOCK"
+        } > "$NOTES_FILE"
       }
 
 
@@ -170,7 +218,6 @@
       TAG_NAME=$(resolve_component_tag "$COMPONENT")
       NEXT_VERSION="${TAG_NAME#"${COMPONENT}-v"}"
       generate_changelog "$COMPONENT" "$TAG_NAME"
-      append_upstream_deps "$COMPONENT"
 
       if [ -z "$DESCRIPTION" ]; then
         echo "ERROR: No unreleased changes found for $TAG_NAME ($COMPONENT)." >&2
