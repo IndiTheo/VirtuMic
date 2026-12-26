@@ -16,7 +16,7 @@ conventional_commits = true
 filter_unconventional = true
 ignore_merge_commits = true
 filter_commits = true
-protect_breaking_commits = true
+protect_breaking_commits = false
 commit_parsers = [
     { body = "skip-changelog", skip = true },
     { message = "skip-changelog", skip = true },

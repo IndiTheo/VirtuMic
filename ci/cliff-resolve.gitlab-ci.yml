@@ -39,6 +39,17 @@
         fi
       }
 
+      # Automatically skip core-breaking commits for non-core packages
+      # (a hack until https://github.com/orhun/git-cliff/issues/1680 is solved)
+      append_skip_commits() {
+        local COMP="$1" REV_RANGE="$2"
+        if [ "$COMP" != "core" ]; then
+          for sha in $(git log --format="%H %s" "$REV_RANGE" 2>/dev/null | grep -E '^[a-f0-9]+ [a-zA-Z\-]+\([^)]*\bcore\b[^)]*\)!?:' | awk '{print $1}'); do
+            CLIFF_ARGS+=(--skip-commit "$sha")
+          done
+        fi
+      }
+
       resolve_component_tag() {
         local COMP="$1"
         local CURRENT_TAG="${2-$(get_latest_tag "$COMP")}"
@@ -54,8 +65,11 @@
           BUMP_BASE=$(get_release_base "$COMP")
           [ -z "$BUMP_BASE" ] && BUMP_BASE="$CURRENT_TAG"
 
+          local REV_RANGE="${BUMP_BASE}..HEAD"
+          append_skip_commits "$COMP" "$REV_RANGE"
+
           local BUMPED
-          BUMPED=$(git-cliff "${CLIFF_ARGS[@]}" --bumped-version "${BUMP_BASE}..HEAD" 2>/dev/null)
+          BUMPED=$(git-cliff "${CLIFF_ARGS[@]}" --bumped-version "$REV_RANGE" 2>/dev/null)
           # git-cliff returns BUMP_BASE unchanged when there is nothing to bump (exit still 0).
           if [ "$BUMPED" = "$BUMP_BASE" ]; then
             echo "ERROR: No releasable changes since ${BUMP_BASE} (${COMP})." >&2
@@ -66,7 +80,7 @@
           local BASE_VERSION="${BUMPED#"${COMP}-v"}"
           local BASE="${COMP}-v${BASE_VERSION%%-*}"
           # Stable releases must not re-propose an already-released tag.
-          if [ -z "${PRE_RELEASE:-}" ] && git rev-parse "$BASE" >/dev/null 2>&1; then
+          if [ -n "${PRE_RELEASE:-}" ] && git rev-parse "$BASE" >/dev/null 2>&1; then
             echo "ERROR: No changes since ${BUMP_BASE} — ${BASE} already released." >&2
             return 1
           fi
@@ -89,24 +103,24 @@
         fi
       }
 
-      # Compute CLIFF_RANGE for git-cliff invocation.
-      # Pre-release: latest_tag..HEAD; stable: last_stable_tag..HEAD; no tags: --unreleased.
-      get_cliff_range() {
-        local COMP="$1" CHANGELOG_BASE
-        CLIFF_RANGE=(--unreleased)
-        CHANGELOG_BASE=$(get_release_base "$COMP")
-        if [ -n "$CHANGELOG_BASE" ]; then
-          CLIFF_RANGE=("${CHANGELOG_BASE}..HEAD")
-        fi
-      }
-
       # Generate changelog for a component given its tag name.
       # Outputs DESCRIPTION variable.
       generate_changelog() {
         local COMP="$1" TAG_NAME="$2"
         get_cliff_args "$COMP"
         add_extra_include_paths "$COMP"
-        get_cliff_range "$COMP"
+
+        local BASE
+        BASE=$(get_release_base "$COMP")
+        local REV_RANGE="HEAD"
+        local CLIFF_RANGE=("--unreleased")
+        if [ -n "$BASE" ]; then
+          REV_RANGE="${BASE}..HEAD"
+          CLIFF_RANGE=("$REV_RANGE")
+        fi
+
+        append_skip_commits "$COMP" "$REV_RANGE"
+
         DESCRIPTION=$(git-cliff "${CLIFF_ARGS[@]}" "${CLIFF_RANGE[@]}" --tag "$TAG_NAME" 2>/dev/null || echo "Release $TAG_NAME")
       }
 
