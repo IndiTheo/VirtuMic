@@ -2,7 +2,7 @@
 ndk_v = "30.0.14904198"
 
 [tools]
-java = "17.0.13"
+java = "25.0.5+100000002.0.LTS"
 android-sdk = "latest"
 bazelisk = "latest"
 node = "24"
