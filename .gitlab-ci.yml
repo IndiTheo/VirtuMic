@@ -88,7 +88,7 @@ stages:
     policy: $BAZEL_CACHE_POLICY
   before_script:
     - eval "$(mise activate bash --quiet)"
-    - '[ ! -d .bazel-cache ] || JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 bazel-diskcache-gc --disk_cache=$CI_PROJECT_DIR/.bazel-cache --max_size=25G'
+    - '[ ! -d .bazel-cache ] || JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 bazel-diskcache-gc --disk_cache=$CI_PROJECT_DIR/.bazel-cache --max_size=15G'
 
 .core_changes: &core_changes
   - virtumic-core/**/*
@@ -96,6 +96,11 @@ stages:
   - "**/MODULE.bazel"
   - "ci/*.yml"
   - ".gitlab-ci.yml"
+  - ci/Containerfile
+  - ci/.containerignore
+  - ci/build-mise.toml
+  - ci/bazelrc.toolchains
+  - .bazelversion
 
 .service_changes: &service_changes
   - virtumic-service/**/*
@@ -104,6 +109,11 @@ stages:
   - "**/MODULE.bazel"
   - "ci/*.yml"
   - ".gitlab-ci.yml"
+  - ci/Containerfile
+  - ci/.containerignore
+  - ci/build-mise.toml
+  - ci/bazelrc.toolchains
+  - .bazelversion
 
 .app_changes: &app_changes
   - virtumic-app/**/*
@@ -115,6 +125,11 @@ stages:
   - "**/MODULE.bazel"
   - "ci/*.yml"
   - ".gitlab-ci.yml"
+  - ci/Containerfile
+  - ci/.containerignore
+  - ci/build-mise.toml
+  - ci/bazelrc.toolchains
+  - .bazelversion
 
 .build_base:
   extends: .bazel_cache

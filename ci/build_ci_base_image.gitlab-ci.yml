@@ -6,16 +6,26 @@ build_ci_base_image:
   variables:
     STORAGE_DRIVER: vfs
     BUILDAH_ISOLATION: chroot
-  cache: []
+  # Dedicated cache for the vendored Bazel GC-tool build
+  cache:
+    key:
+      files:
+        - .bazelversion
+      prefix: bazel-cache-base-image
+    paths:
+      - .bazel-cache/
+    policy: pull-push
   rules:
     - changes:
         - ci/Containerfile
         - ci/.containerignore
         - ci/build-mise.toml
+        - ci/bazelrc.toolchains
         - .bazelversion
   script:
     - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - buildah build --ignorefile ci/.containerignore -t $CI_BASE_IMAGE -f ci/Containerfile .
+    - mkdir -p "$CI_PROJECT_DIR/.bazel-cache"
+    - buildah build --ignorefile ci/.containerignore -v "$CI_PROJECT_DIR/.bazel-cache:/bazel-cache" -t $CI_BASE_IMAGE -f ci/Containerfile .
     - buildah push $CI_BASE_IMAGE
 
 build_ci_release_image:

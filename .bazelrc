@@ -5,9 +5,7 @@ build --tool_java_language_version=17
 
 build --android_platforms=//:arm64-v8a,//:x86_64
 
-# Don't build protobuf from source
-build --incompatible_enable_proto_toolchain_resolution
-common --@protobuf//bazel/toolchains:prefer_prebuilt_protoc=true
+import %workspace%/ci/bazelrc.toolchains
 
 # Use a persistent disk cache to avoid recompiling slow dependencies
 build --disk_cache=~/.cache/bazel-disk-cache
@@ -22,7 +20,7 @@ try-import %workspace%/.bazelrc.local
 
 build:ci --compilation_mode=opt
 build:ci --disk_cache=.bazel-cache
-build:ci --experimental_disk_cache_gc_max_size=30G
+build:ci --experimental_disk_cache_gc_max_size=15G
 build:ci --experimental_disk_cache_gc_idle_delay=30s
 build:ci --repo_contents_cache=
 build:ci --announce_rc

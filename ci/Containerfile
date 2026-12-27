@@ -1,6 +1,6 @@
 FROM ubuntu:26.04
 
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     curl \
     wget \
@@ -22,21 +22,20 @@ ENV PATH="/root/.local/bin:$PATH"
 COPY ci/build-mise.toml .mise.toml
 RUN mise trust .mise.toml && \
     mise install && \
-    # First update cmdline-tools to ensure sdkmanager can find modern packages like android-37.0
-    yes | mise x -- sdkmanager "cmdline-tools;latest" && \
-    # Then use the updated sdkmanager (located in cmdline-tools/latest) to install the rest
-    yes | mise x -- bash -c '$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "platforms;android-37.0" "build-tools;37.0.0" "platform-tools" "ndk;$NDK_VERSION"' && \
+    yes | mise x -- bash -c 'sdkmanager --install "platforms;android-37.0" "build-tools;37.0.0" "platform-tools" "ndk;$NDK_VERSION"' && \
     ln -s "$(mise x -- which bazelisk)" /usr/local/bin/bazel && \
     # Cleanup installers and temporary files
     rm -rf /root/.local/share/mise/downloads/* && \
     rm -rf /root/.cache/mise/* && \
     mise x -- bash -c 'rm -rf $ANDROID_HOME/temp/*'
 
-# Bake in Bazel's standalone disk-cache GC tool (version from .bazelversion)
+# Bake in Bazel's standalone disk-cache GC tool (version from .bazelversion).
 COPY .bazelversion /tmp/.bazelversion
+COPY ci/bazelrc.toolchains /tmp/bazelrc.toolchains
 RUN BAZEL_VERSION=$(tr -d '[:space:]' < /tmp/.bazelversion) \
  && curl -fsSL "https://github.com/bazelbuild/bazel/archive/refs/tags/${BAZEL_VERSION}.tar.gz" | tar xz -C /tmp \
- && cd "/tmp/bazel-${BAZEL_VERSION}" && bazel build //src/tools/diskcache:gc \
+ && cd "/tmp/bazel-${BAZEL_VERSION}" \
+ && bazel --bazelrc=/tmp/bazelrc.toolchains build //src/tools/diskcache:gc --disk_cache=/bazel-cache \
  && cp bazel-bin/src/tools/diskcache/gc /usr/local/bin/bazel-diskcache-gc \
  && cp -rL bazel-bin/src/tools/diskcache/gc.runfiles /usr/local/bin/bazel-diskcache-gc.runfiles \
- && rm -rf "/tmp/bazel-${BAZEL_VERSION}" ~/.cache/bazel /tmp/.bazelversion
+ && rm -rf "/tmp/bazel-${BAZEL_VERSION}" ~/.cache/bazel /tmp/.bazelversion /tmp/bazelrc.toolchains

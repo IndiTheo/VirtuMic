@@ -5,6 +5,11 @@
   - tools/lint/*
   - "**/{BUILD,BUILD.bazel}"
   - "**/MODULE.bazel"
+  - ci/Containerfile
+  - ci/.containerignore
+  - ci/build-mise.toml
+  - ci/bazelrc.toolchains
+  - .bazelversion
 
 code_lint:
   extends: .bazel_cache

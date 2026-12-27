@@ -5,6 +5,11 @@
   - "**/MODULE.bazel"
   - "tools/**/*"
   - "ci/test.gitlab-ci.yml"
+  - ci/Containerfile
+  - ci/.containerignore
+  - ci/build-mise.toml
+  - ci/bazelrc.toolchains
+  - .bazelversion
 
 .unit_test_base: &unit_test_base
   extends: .bazel_cache
