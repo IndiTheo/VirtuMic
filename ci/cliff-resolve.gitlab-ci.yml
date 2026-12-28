@@ -2,10 +2,24 @@
 .resolve_tag_func:
   script:
     - |
+      # Single source of truth for component dependency matrix (upstream dependencies)
+      get_upstream_components() {
+        local COMP="$1"
+        case "$COMP" in
+          service) echo "core" ;;
+          app)     echo "core service" ;;
+        esac
+      }
+
       get_cliff_args() {
         local COMP="$1"
         [ -n "$COMP" ] || { echo "ERROR: Component name not specified for get_cliff_args" >&2; return 1; }
         CLIFF_ARGS=(--config ci/cliff.toml --include-path "virtumic-${COMP}/**" --tag-pattern "${COMP}-v[0-9]*")
+
+        for UP in $(get_upstream_components "$COMP"); do
+          CLIFF_ARGS+=(--include-path "virtumic-${UP}/**")
+        done
+
         if [ -n "${BUMP:-}" ]; then
           CLIFF_ARGS+=(--bump "$BUMP")
         fi
@@ -130,11 +144,8 @@
       append_upstream_deps() {
         local COMP="$1"
         local TIP_OF_HEAD=false
-        local UPSTREAM_DEPS=()
-        case "$COMP" in
-          service) UPSTREAM_DEPS=("core") ;;
-          app)     UPSTREAM_DEPS=("core" "service"); TIP_OF_HEAD=true ;;
-        esac
+        [ "$COMP" = "app" ] && TIP_OF_HEAD=true
+        local UPSTREAM_DEPS=($(get_upstream_components "$COMP"))
 
         if [ ${#UPSTREAM_DEPS[@]} -gt 0 ]; then
           local DEPS_TEXT=""
