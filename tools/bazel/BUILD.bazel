@@ -1,1 +1,5 @@
-# Tools package
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "android_test.bzl",
+])

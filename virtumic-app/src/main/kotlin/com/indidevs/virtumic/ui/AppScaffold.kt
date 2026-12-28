@@ -43,7 +43,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.indidevs.virtumic.R
-import com.indidevs.virtumic.ui.component.TroubleshootingMenuAction
+import com.indidevs.virtumic.ui.component.TopBarMenuAction
 import com.indidevs.virtumic.ui.feature.settings.SettingsScreen
 import com.indidevs.virtumic.ui.feature.start.StartScreen
 
@@ -112,7 +112,7 @@ fun AppScaffold(modifier: Modifier = Modifier) {
                         }
                     },
                     actions = {
-                        TroubleshootingMenuAction()
+                        TopBarMenuAction()
                     }
                 )
             },

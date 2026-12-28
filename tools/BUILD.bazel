@@ -1,4 +1,32 @@
+load("@rules_python//python:defs.bzl", "py_binary")
+
+package(default_visibility = ["//visibility:public"])
+
 exports_files([
     "versions.bzl",
     "module_prop.bzl",
+    "about_libraries.py",
 ])
+
+py_binary(
+    name = "about_libraries",
+    srcs = ["about_libraries.py"],
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "verify_about_libraries",
+    srcs = [
+        "//:android_install.json",
+        "//virtumic-app:src/main/res/raw/aboutlibraries.json",
+    ],
+    outs = ["aboutlibraries.verified"],
+    cmd = """
+      $(location :about_libraries) --verify \
+        --lockfile $(location //:android_install.json) \
+        --input $(location //virtumic-app:src/main/res/raw/aboutlibraries.json) \
+        --stamp $@
+    """,
+    tools = [":about_libraries"],
+    visibility = ["//visibility:public"],
+)

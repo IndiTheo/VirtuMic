@@ -8,6 +8,8 @@ load("//tools/bazel:android_test.bzl", "android_test_suite")
 load("@versions//:versions.bzl", "PUBLISHED_VERSION")
 load("//tools:module_prop.bzl", "compute_version_code")
 
+exports_files(["src/main/res/raw/aboutlibraries.json"])
+
 VIRTUMIC_VERSION_CODE = str(compute_version_code(PUBLISHED_VERSION, "0"))
 
 # Common dependencies shared by both lib variants (local tip-of-tree and pinned-core)
@@ -40,6 +42,8 @@ VIRTUMIC_APP_COMMON_DEPS = [
     "@android//:com_google_guava_guava",
     "@android//:com_github_alorma_compose_settings_ui_tiles_android",
     "@android//:com_msabhi_logsense",
+    "@android//:com_mikepenz_aboutlibraries_core_android",
+    "@android//:com_mikepenz_aboutlibraries_compose_m3_android",
 ]
 
 kt_compiler_plugin(
@@ -59,6 +63,7 @@ kt_android_library(
     deps = [
         "//virtumic-core",
     ] + VIRTUMIC_APP_COMMON_DEPS,
+    data = ["//tools:verify_about_libraries"],
     resource_files = glob(["src/main/res/**"], allow_empty = True),
     manifest = "src/main/AndroidManifest.xml",
     exports_manifest = 1,
@@ -73,6 +78,7 @@ kt_android_library(
     deps = [
         "@pinned_core//:com_indidevs_android_virtumic_virtumic_core",
     ] + VIRTUMIC_APP_COMMON_DEPS,
+    data = ["//tools:verify_about_libraries"],
     resource_files = glob(["src/main/res/**"], allow_empty = True),
     manifest = "src/main/AndroidManifest.xml",
     exports_manifest = 1,

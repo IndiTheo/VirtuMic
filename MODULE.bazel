@@ -18,6 +18,8 @@ use_repo(lint, "com_github_pinterest_ktlint")
 
 bazel_dep(name = "rules_kotlin", version = "2.5.0")
 bazel_dep(name = "rules_java", version = "10.0.0")
+bazel_dep(name = "rules_shell", version = "0.6.1")
+bazel_dep(name = "rules_python", version = "1.7.0")
 bazel_dep(name = "rules_jvm_external", version = "7.3")
 bazel_dep(name = "rules_pkg", version = "1.4.0")
 bazel_dep(name = "platforms", version = "1.1.0")
@@ -127,6 +129,8 @@ maven.install(
         "io.mockk:mockk-jvm:1.14.13",
         "com.github.alorma.compose-settings:ui-tiles-android:3.1.0",
         "com.msabhi:logsense:0.7.5",
+        "com.mikepenz:aboutlibraries-core-android:12.0.0",
+        "com.mikepenz:aboutlibraries-compose-m3-android:12.0.0",
     ],
     repositories = [
         "https://maven-central.storage-download.googleapis.com/maven2",

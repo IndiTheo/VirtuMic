@@ -61,6 +61,14 @@
             android:name="moe.shizuku.client.V3_SUPPORT"
             android:value="true" />
 
+        <meta-data
+            android:name="com.indidevs.app.AUTHOR"
+            android:value="IndiDevs" />
+
+        <meta-data
+            android:name="com.indidevs.app.LICENSE"
+            android:value="MIT" />
+
     </application>
 
     <instrumentation

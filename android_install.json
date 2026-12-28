@@ -311,6 +311,12 @@
 
     ["com.indidevs.android:shellom:0.2.0-beta-2@aar","e1b9019e8c81d4fcd8d75c3d7710dd748f5532dbeef7e808bfed36110349a887",-1988454759,{"requests":[{"force_version":true}]}],
 
+    ["com.mikepenz:aboutlibraries-compose-core-android:12.0.0@aar","0049fd52989b511c0209610875ac8109ccd1e37f1e4baef3ad92339141a3d3d4",1306598104],
+
+    ["com.mikepenz:aboutlibraries-compose-m3-android:12.0.0@aar","1d4a37e8d474de0d7c2d00827ee2d1330df9ab19119457b5dcfeeed3674ece5f",368858711,{"requests":[{"force_version":true}]}],
+
+    ["com.mikepenz:aboutlibraries-core-android:12.0.0@aar","925d44613cd94b3ec632d9b4c6bfa11339183862ef8e4a18e56f11efe8780849",-268121237,{"requests":[{"force_version":true}]}],
+
     ["com.msabhi:logsense:0.7.5@aar","3d7e0a00b65a0874a4eecb5198dde15e98b53e49695e62bca0c95dd16ae8e993",-287300402,{"requests":[{"force_version":true}]}],
 
     ["com.squareup.okio:okio-jvm:3.17.0","3b13dcc3e1573047c2d507fc4f7fcb0bb0cbcd9d395da21d20e09406e2cd6a73",1312464480],
@@ -399,6 +405,8 @@
 
     ["org.jetbrains.compose.ui:ui-text:1.10.1","b537d0b3bb23ec795a1b35627deaa93703cfd0733bc7b2dc346415df06243a91",204652633],
 
+    ["org.jetbrains.compose.ui:ui-tooling-preview:1.7.3","1b409141a9ee6ed38e76a8fb8f9cf280030bf45375ba7e07e60b2742039b573e",-1472208216],
+
     ["org.jetbrains.compose.ui:ui-uikit:1.10.1","1a13b39adf3ad2767f967f764ba0a0d2ed2a2d09eef310f22d2c0304d7bda6cb",-1191825114],
 
     ["org.jetbrains.compose.ui:ui-unit:1.10.1","92107f897d6d868fc33e7e4eddc3e874ca9aeb22d87127646ac8ed2b676bc47a",-1666528704],
@@ -417,6 +425,8 @@
 
     ["org.jetbrains.kotlinx:atomicfu:0.27.0","a2237ad91a3d36494ffb2556f4c59889c81f7ae3b5efb445d12ecd090b37c6e9",-184071685],
 
+    ["org.jetbrains.kotlinx:kotlinx-collections-immutable-jvm:0.3.8","72e9a9b0003ec5254b638186f7ca1675b08006bdde4c9c4c589970342ccd2e77",411012900],
+
     ["org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0","c2cb206d27017c7d1bf5ff179787397543d13748dbabb0d7237e1585e0b29044",-1303626464,{"requests":[{"force_version":true}]}],
 
     ["org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0","d1d75aa01dffbb4d1c520e67e4c4e7f5f6174718e7cb4632412503f2f0e604fa",971418243],
@@ -429,9 +439,11 @@
 
     ["org.jetbrains.kotlinx:kotlinx-datetime:0.7.1","b3d809d21a41b72ae9de0b32dc5aa194857b17b3f1ee4107bfce33484fa05d05",-1341084012],
 
-    ["org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.7.3","f0adde45864144475385cf4aa7e0b7feb27f61fcf9472665ed98cc971b06b1eb",-48519551],
+    ["org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.8.1","3565b6d4d789bf70683c45566944287fc1d8dc75c23d98bd87d01059cc76f2b3",-1654323630],
 
     ["org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3","4850682e0e5976862695330d84eb8699f1dc5d50849f625263995cc88bc6f37b",705197389],
+
+    ["org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.8.1","8769e5647557e3700919c32d508f5c5dad53c5d8234cd10846354fbcff14aa24",-327563482],
 
     ["org.jetbrains.skiko:skiko:0.9.37.4","7273db2b088435a30aa6d3cf465f1c82d091e1c538debd7717a3978ab3f897da",-1551306075],
 
@@ -1449,6 +1461,30 @@
       "org.jetbrains.kotlinx:kotlinx-coroutines-android",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core"
     ],
+    "com.mikepenz:aboutlibraries-compose-core-android:aar": [
+      "com.mikepenz:aboutlibraries-core-android:aar",
+      "org.jetbrains.compose.foundation:foundation",
+      "org.jetbrains.compose.runtime:runtime",
+      "org.jetbrains.compose.ui:ui",
+      "org.jetbrains.compose.ui:ui-tooling-preview",
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "com.mikepenz:aboutlibraries-compose-m3-android:aar": [
+      "androidx.core:core-ktx:aar",
+      "com.mikepenz:aboutlibraries-compose-core-android:aar",
+      "com.mikepenz:aboutlibraries-core-android:aar",
+      "org.jetbrains.compose.foundation:foundation",
+      "org.jetbrains.compose.material3:material3",
+      "org.jetbrains.compose.runtime:runtime",
+      "org.jetbrains.compose.ui:ui",
+      "org.jetbrains.compose.ui:ui-tooling-preview",
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "com.mikepenz:aboutlibraries-core-android:aar": [
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-collections-immutable-jvm",
+      "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm"
+    ],
     "com.msabhi:logsense:aar": [
       "androidx.activity:activity-compose:aar",
       "androidx.compose.material3:material3:aar",
@@ -1700,6 +1736,10 @@
       "org.jetbrains.kotlinx:kotlinx-coroutines-core",
       "org.jetbrains.skiko:skiko"
     ],
+    "org.jetbrains.compose.ui:ui-tooling-preview": [
+      "androidx.compose.ui:ui-tooling-preview:aar",
+      "org.jetbrains.compose.runtime:runtime"
+    ],
     "org.jetbrains.compose.ui:ui-unit": [
       "androidx.compose.ui:ui-unit:aar",
       "org.jetbrains.compose.annotation-internal:annotation",
@@ -1724,6 +1764,9 @@
       "org.jetbrains.kotlinx:atomicfu-jvm"
     ],
     "org.jetbrains.kotlinx:atomicfu-jvm": [
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "org.jetbrains.kotlinx:kotlinx-collections-immutable-jvm": [
       "org.jetbrains.kotlin:kotlin-stdlib"
     ],
     "org.jetbrains.kotlinx:kotlinx-coroutines-android": [
@@ -1754,6 +1797,10 @@
     ],
     "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm": [
       "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm": [
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm"
     ],
     "org.jetbrains.skiko:skiko": [
       "org.jetbrains.kotlin:kotlin-stdlib",
@@ -2010,6 +2057,9 @@
       "com.ibm.icu:icu4j",
       "com.indidevs.android:adbeesh:aar",
       "com.indidevs.android:shellom:aar",
+      "com.mikepenz:aboutlibraries-compose-core-android:aar",
+      "com.mikepenz:aboutlibraries-compose-m3-android:aar",
+      "com.mikepenz:aboutlibraries-core-android:aar",
       "com.msabhi:logsense:aar",
       "com.squareup.okio:okio",
       "com.squareup.okio:okio-jvm",
@@ -2055,6 +2105,7 @@
       "org.jetbrains.compose.ui:ui-geometry",
       "org.jetbrains.compose.ui:ui-graphics",
       "org.jetbrains.compose.ui:ui-text",
+      "org.jetbrains.compose.ui:ui-tooling-preview",
       "org.jetbrains.compose.ui:ui-uikit",
       "org.jetbrains.compose.ui:ui-unit",
       "org.jetbrains.compose.ui:ui-util",
@@ -2063,6 +2114,7 @@
       "org.jetbrains.kotlin:kotlin-stdlib-common",
       "org.jetbrains.kotlinx:atomicfu",
       "org.jetbrains.kotlinx:atomicfu-jvm",
+      "org.jetbrains.kotlinx:kotlinx-collections-immutable-jvm",
       "org.jetbrains.kotlinx:kotlinx-coroutines-android",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm",
@@ -2071,6 +2123,7 @@
       "org.jetbrains.kotlinx:kotlinx-datetime",
       "org.jetbrains.kotlinx:kotlinx-serialization-core",
       "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm",
+      "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm",
       "org.jetbrains.skiko:skiko",
       "org.jetbrains:annotations",
       "org.jspecify:jspecify",
@@ -2250,6 +2303,9 @@
       "com.ibm.icu:icu4j",
       "com.indidevs.android:adbeesh:aar",
       "com.indidevs.android:shellom:aar",
+      "com.mikepenz:aboutlibraries-compose-core-android:aar",
+      "com.mikepenz:aboutlibraries-compose-m3-android:aar",
+      "com.mikepenz:aboutlibraries-core-android:aar",
       "com.msabhi:logsense:aar",
       "com.squareup.okio:okio",
       "com.squareup.okio:okio-jvm",
@@ -2295,6 +2351,7 @@
       "org.jetbrains.compose.ui:ui-geometry",
       "org.jetbrains.compose.ui:ui-graphics",
       "org.jetbrains.compose.ui:ui-text",
+      "org.jetbrains.compose.ui:ui-tooling-preview",
       "org.jetbrains.compose.ui:ui-uikit",
       "org.jetbrains.compose.ui:ui-unit",
       "org.jetbrains.compose.ui:ui-util",
@@ -2303,6 +2360,7 @@
       "org.jetbrains.kotlin:kotlin-stdlib-common",
       "org.jetbrains.kotlinx:atomicfu",
       "org.jetbrains.kotlinx:atomicfu-jvm",
+      "org.jetbrains.kotlinx:kotlinx-collections-immutable-jvm",
       "org.jetbrains.kotlinx:kotlinx-coroutines-android",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm",
@@ -2311,6 +2369,7 @@
       "org.jetbrains.kotlinx:kotlinx-datetime",
       "org.jetbrains.kotlinx:kotlinx-serialization-core",
       "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm",
+      "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm",
       "org.jetbrains.skiko:skiko",
       "org.jetbrains:annotations",
       "org.jspecify:jspecify",
@@ -2490,6 +2549,9 @@
       "com.ibm.icu:icu4j",
       "com.indidevs.android:adbeesh:aar",
       "com.indidevs.android:shellom:aar",
+      "com.mikepenz:aboutlibraries-compose-core-android:aar",
+      "com.mikepenz:aboutlibraries-compose-m3-android:aar",
+      "com.mikepenz:aboutlibraries-core-android:aar",
       "com.msabhi:logsense:aar",
       "com.squareup.okio:okio",
       "com.squareup.okio:okio-jvm",
@@ -2535,6 +2597,7 @@
       "org.jetbrains.compose.ui:ui-geometry",
       "org.jetbrains.compose.ui:ui-graphics",
       "org.jetbrains.compose.ui:ui-text",
+      "org.jetbrains.compose.ui:ui-tooling-preview",
       "org.jetbrains.compose.ui:ui-uikit",
       "org.jetbrains.compose.ui:ui-unit",
       "org.jetbrains.compose.ui:ui-util",
@@ -2543,6 +2606,7 @@
       "org.jetbrains.kotlin:kotlin-stdlib-common",
       "org.jetbrains.kotlinx:atomicfu",
       "org.jetbrains.kotlinx:atomicfu-jvm",
+      "org.jetbrains.kotlinx:kotlinx-collections-immutable-jvm",
       "org.jetbrains.kotlinx:kotlinx-coroutines-android",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm",
@@ -2551,6 +2615,7 @@
       "org.jetbrains.kotlinx:kotlinx-datetime",
       "org.jetbrains.kotlinx:kotlinx-serialization-core",
       "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm",
+      "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm",
       "org.jetbrains.skiko:skiko",
       "org.jetbrains:annotations",
       "org.jspecify:jspecify",
@@ -2730,6 +2795,9 @@
       "com.ibm.icu:icu4j",
       "com.indidevs.android:adbeesh:aar",
       "com.indidevs.android:shellom:aar",
+      "com.mikepenz:aboutlibraries-compose-core-android:aar",
+      "com.mikepenz:aboutlibraries-compose-m3-android:aar",
+      "com.mikepenz:aboutlibraries-core-android:aar",
       "com.msabhi:logsense:aar",
       "com.squareup.okio:okio",
       "com.squareup.okio:okio-jvm",
@@ -2775,6 +2843,7 @@
       "org.jetbrains.compose.ui:ui-geometry",
       "org.jetbrains.compose.ui:ui-graphics",
       "org.jetbrains.compose.ui:ui-text",
+      "org.jetbrains.compose.ui:ui-tooling-preview",
       "org.jetbrains.compose.ui:ui-uikit",
       "org.jetbrains.compose.ui:ui-unit",
       "org.jetbrains.compose.ui:ui-util",
@@ -2783,6 +2852,7 @@
       "org.jetbrains.kotlin:kotlin-stdlib-common",
       "org.jetbrains.kotlinx:atomicfu",
       "org.jetbrains.kotlinx:atomicfu-jvm",
+      "org.jetbrains.kotlinx:kotlinx-collections-immutable-jvm",
       "org.jetbrains.kotlinx:kotlinx-coroutines-android",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm",
@@ -2791,6 +2861,7 @@
       "org.jetbrains.kotlinx:kotlinx-datetime",
       "org.jetbrains.kotlinx:kotlinx-serialization-core",
       "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm",
+      "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm",
       "org.jetbrains.skiko:skiko",
       "org.jetbrains:annotations",
       "org.jspecify:jspecify",
@@ -2970,6 +3041,9 @@
       "com.ibm.icu:icu4j",
       "com.indidevs.android:adbeesh:aar",
       "com.indidevs.android:shellom:aar",
+      "com.mikepenz:aboutlibraries-compose-core-android:aar",
+      "com.mikepenz:aboutlibraries-compose-m3-android:aar",
+      "com.mikepenz:aboutlibraries-core-android:aar",
       "com.msabhi:logsense:aar",
       "com.squareup.okio:okio",
       "com.squareup.okio:okio-jvm",
@@ -3015,6 +3089,7 @@
       "org.jetbrains.compose.ui:ui-geometry",
       "org.jetbrains.compose.ui:ui-graphics",
       "org.jetbrains.compose.ui:ui-text",
+      "org.jetbrains.compose.ui:ui-tooling-preview",
       "org.jetbrains.compose.ui:ui-uikit",
       "org.jetbrains.compose.ui:ui-unit",
       "org.jetbrains.compose.ui:ui-util",
@@ -3023,6 +3098,7 @@
       "org.jetbrains.kotlin:kotlin-stdlib-common",
       "org.jetbrains.kotlinx:atomicfu",
       "org.jetbrains.kotlinx:atomicfu-jvm",
+      "org.jetbrains.kotlinx:kotlinx-collections-immutable-jvm",
       "org.jetbrains.kotlinx:kotlinx-coroutines-android",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm",
@@ -3031,6 +3107,7 @@
       "org.jetbrains.kotlinx:kotlinx-datetime",
       "org.jetbrains.kotlinx:kotlinx-serialization-core",
       "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm",
+      "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm",
       "org.jetbrains.skiko:skiko",
       "org.jetbrains:annotations",
       "org.jspecify:jspecify",
@@ -3210,6 +3287,9 @@
       "com.ibm.icu:icu4j",
       "com.indidevs.android:adbeesh:aar",
       "com.indidevs.android:shellom:aar",
+      "com.mikepenz:aboutlibraries-compose-core-android:aar",
+      "com.mikepenz:aboutlibraries-compose-m3-android:aar",
+      "com.mikepenz:aboutlibraries-core-android:aar",
       "com.msabhi:logsense:aar",
       "com.squareup.okio:okio",
       "com.squareup.okio:okio-jvm",
@@ -3255,6 +3335,7 @@
       "org.jetbrains.compose.ui:ui-geometry",
       "org.jetbrains.compose.ui:ui-graphics",
       "org.jetbrains.compose.ui:ui-text",
+      "org.jetbrains.compose.ui:ui-tooling-preview",
       "org.jetbrains.compose.ui:ui-uikit",
       "org.jetbrains.compose.ui:ui-unit",
       "org.jetbrains.compose.ui:ui-util",
@@ -3263,6 +3344,7 @@
       "org.jetbrains.kotlin:kotlin-stdlib-common",
       "org.jetbrains.kotlinx:atomicfu",
       "org.jetbrains.kotlinx:atomicfu-jvm",
+      "org.jetbrains.kotlinx:kotlinx-collections-immutable-jvm",
       "org.jetbrains.kotlinx:kotlinx-coroutines-android",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm",
@@ -3271,6 +3353,7 @@
       "org.jetbrains.kotlinx:kotlinx-datetime",
       "org.jetbrains.kotlinx:kotlinx-serialization-core",
       "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm",
+      "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm",
       "org.jetbrains.skiko:skiko",
       "org.jetbrains:annotations",
       "org.jspecify:jspecify",

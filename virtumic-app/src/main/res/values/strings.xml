@@ -1,4 +1,7 @@
 <resources>
     <string name="app_name">VirtuMic</string>
+    <string name="app_tagline">The General Purpose Virtual Microphone for Android™</string>
+    <string name="project_source_url">https://gitlab.com/IndiDevs/VirtuMic</string>
+    <string name="project_mirror_url">https://github.com/IndiTheo/VirtuMic</string>
     <string name="logsense_name">Troubleshooting</string>
 </resources>

@@ -59,13 +59,13 @@ The project uses `rules_jvm_external` with Bzlmod for managing Maven dependencie
 ### Updating Dependencies (Repinning)
 
 If you modify the `maven.install` blocks in `MODULE.bazel` (e.g., adding a new artifact or changing a version),
-you must update the corresponding lockfile.
+you must update the lockfile and regenerated AboutLibraries metadata.
 
 To repin dependencies, run:
 
 ```bash
-# Repin Android/third-party dependencies (main install)
-REPIN=1 bazel run @unpinned_android//:pin
+# Repin Android dependencies and update AboutLibraries metadata
+bazel run //:repin
 
 # Repin Kotlin compiler plugin dependencies
 REPIN=1 bazel run @unpinned_kotlin//:pin

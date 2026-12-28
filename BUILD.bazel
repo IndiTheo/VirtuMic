@@ -2,6 +2,7 @@ load("@rules_android//rules:rules.bzl", "android_binary")
 load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
 load("@rules_pkg//pkg:mappings.bzl", "pkg_files")
 load("@rules_pkg//pkg:zip.bzl", "pkg_zip")
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 load("//tools:module_prop.bzl", "module_prop", "version_code_file")
 load("@versions//:versions.bzl", "PUBLISHED_VERSION")
 
@@ -10,7 +11,18 @@ package(default_visibility = ["//visibility:public"])
 exports_files([
     ".editorconfig",
     "MODULE.bazel",
+    "android_install.json",
 ])
+
+ABOUTLIBRARIES_JSON = "//virtumic-app:src/main/res/raw/aboutlibraries.json"
+
+sh_binary(
+    name = "repin",
+    srcs = ["repin.sh"],
+    args = ["$(location {})".format(ABOUTLIBRARIES_JSON)],
+    data = [ABOUTLIBRARIES_JSON],
+    visibility = ["//visibility:public"],
+)
 
 module_prop(
     name = "generate_module_prop",

@@ -1,5 +1,8 @@
 package com.indidevs.virtumic.ui.component
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
@@ -17,12 +20,14 @@ import androidx.compose.ui.platform.LocalContext
 import com.indidevs.virtumic.troubleshooting.TroubleshootingLauncher
 
 /**
- * Top-right overflow menu icon button containing the "Troubleshooting" item.
+ * Three-dots menu containing misc actions.
  */
 @Composable
-fun TroubleshootingMenuAction(modifier: Modifier = Modifier) {
+fun TopBarMenuAction(modifier: Modifier = Modifier) {
     var expanded by remember { mutableStateOf(false) }
+    var showAboutDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     IconButton(
         onClick = { expanded = true },
@@ -45,5 +50,16 @@ fun TroubleshootingMenuAction(modifier: Modifier = Modifier) {
                 TroubleshootingLauncher.launch(context)
             }
         )
+        DropdownMenuItem(
+            text = { Text("About") },
+            onClick = {
+                expanded = false
+                showAboutDialog = true
+            }
+        )
+    }
+
+    if (showAboutDialog) {
+        AboutDialog(onDismiss = { showAboutDialog = false }, bottomInset = bottomInset)
     }
 }
