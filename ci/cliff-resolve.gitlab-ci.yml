@@ -56,15 +56,14 @@
         fi
       }
 
-      # Automatically skip core-breaking commits for non-core packages
-      # (a hack until https://github.com/orhun/git-cliff/issues/1680 is solved)
+      # Automatically skip upstream-scoped commits for downstream packages
       append_skip_commits() {
         local COMP="$1" REV_RANGE="$2"
-        if [ "$COMP" != "core" ]; then
-          for sha in $(git log --format="%H %s" "$REV_RANGE" 2>/dev/null | grep -E '^[a-f0-9]+ [a-zA-Z\-]+\([^)]*\bcore\b[^)]*\)!?:' | awk '{print $1}'); do
+        for UP in $(get_upstream_components "$COMP"); do
+          for sha in $(git log --format="%H %s" "$REV_RANGE" 2>/dev/null | grep -E '^[a-f0-9]+ [a-zA-Z\-]+\([^)]*\b'"$UP"'\b[^)]*\)!?:' | awk '{print $1}'); do
             CLIFF_ARGS+=(--skip-commit "$sha")
           done
-        fi
+        done
       }
 
       resolve_component_tag() {
