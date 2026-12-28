@@ -4,6 +4,7 @@
     - |
       get_cliff_args() {
         local COMP="$1"
+        [ -n "$COMP" ] || { echo "ERROR: Component name not specified for get_cliff_args" >&2; return 1; }
         CLIFF_ARGS=(--config ci/cliff.toml --include-path "virtumic-${COMP}/**" --tag-pattern "${COMP}-v[0-9]*")
         if [ -n "${BUMP:-}" ]; then
           CLIFF_ARGS+=(--bump "$BUMP")
@@ -12,12 +13,14 @@
 
       get_latest_tag() {
         local COMP="$1"
+        [ -n "$COMP" ] || { echo "ERROR: Component name not specified for get_latest_tag" >&2; return 1; }
         git tag -l "${COMP}-v*" --sort=-v:refname | head -n 1
       }
 
       # Returns the last stable tag (no pre-release suffix), or empty if none.
       get_changelog_base() {
         local COMP="$1" tag base_version
+        [ -n "$COMP" ] || { echo "ERROR: Component name not specified for get_changelog_base" >&2; return 1; }
         for tag in $(git tag -l "${COMP}-v*" --sort=-v:refname); do
           base_version="${tag#"${COMP}-v"}"
           if [[ "$base_version" != *-* ]]; then

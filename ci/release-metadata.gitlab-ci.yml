@@ -86,7 +86,7 @@ bootstrap_release:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   script:
     - eval "$(mise activate bash --quiet)"
-    - !reference [.cliff_resolve, script]
+    - !reference [.resolve_tag_func, script]
     - |
       if [ -f ./release.env ]; then . ./release.env; fi
 
