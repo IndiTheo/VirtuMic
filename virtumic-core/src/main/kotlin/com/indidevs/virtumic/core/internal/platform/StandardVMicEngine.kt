@@ -42,18 +42,15 @@ private class StandardVMicHandle(
     private var policySession: StandardLoopbackPolicySession? = null
     private val lock = Any()
 
-    internal fun getOrCreatePolicySession(
-        uid: Int,
-        mission: AudioMission
-    ): StandardLoopbackPolicySession {
+    fun getOrCreatePolicySession(uid: Int = -1): StandardLoopbackPolicySession {
         synchronized(lock) {
             val current = policySession
-            if (current != null && current.captureUid == uid) {
-                Log.d(TAG, "Reusing existing policySession for uid=$uid")
+            if (current != null) {
+                Log.d(TAG, "Reusing the policy session, updating captureUid to uid=$uid")
+                current.updateCaptureUid(uid)
                 return current
             }
             Log.i(TAG, "Creating new StandardLoopbackPolicySession for uid=$uid")
-            current?.close()
             return StandardLoopbackPolicySession(
                 context,
                 mission,
@@ -65,7 +62,7 @@ private class StandardVMicHandle(
     override fun sourceApp(uid: Int, start: Boolean): AudioPatch {
         synchronized(lock) {
             Log.i(TAG, "sourceApp called for uid=$uid, start=$start")
-            return StandardAudioPatch(context, uid, mission, this).also {
+            return StandardAudioPatch(context, uid, this).also {
                 patches.add(it)
                 if (start) it.start()
             }
@@ -75,14 +72,7 @@ private class StandardVMicHandle(
     override fun createManualTrack(): AudioTrack? {
         synchronized(lock) {
             Log.i(TAG, "createManualTrack called")
-            if (policySession == null) {
-                policySession = StandardLoopbackPolicySession(
-                    context,
-                    mission,
-                    captureUid = -1
-                )
-            }
-            return policySession?.createTrack()
+            return getOrCreatePolicySession().createTrack()
         }
     }
 
@@ -104,7 +94,6 @@ private class StandardVMicHandle(
 private class StandardAudioPatch(
     private val context: Context,
     private val uid: Int,
-    private val mission: AudioMission,
     private val handle: StandardVMicHandle
 ) : AudioPatch {
     companion object {
@@ -124,7 +113,7 @@ private class StandardAudioPatch(
                 return
             }
 
-            val session = handle.getOrCreatePolicySession(uid, mission)
+            val session = handle.getOrCreatePolicySession(uid)
             transferJob = PcmTransferJob(
                 session,
                 session,

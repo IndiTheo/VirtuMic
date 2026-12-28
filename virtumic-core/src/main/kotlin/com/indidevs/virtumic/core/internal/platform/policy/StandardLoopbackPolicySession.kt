@@ -19,7 +19,7 @@ import com.indidevs.virtumic.core.PlaybackSession
 internal class StandardLoopbackPolicySession(
     context: Context,
     val mission: AudioMission,
-    val captureUid: Int = -1,
+    captureUid: Int = -1,
     val targetUids: Set<Int> = mission.targetUids,
     val excludedUids: Set<Int> = mission.excludedUids
 ) : PlaybackSession, CaptureSession {
@@ -28,10 +28,15 @@ internal class StandardLoopbackPolicySession(
         private const val TAG = "StandardLoopbackPolicy"
     }
 
+    private val lock = Any()
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val policy: AudioPolicy
     private val injectionMix: AudioMix
-    private val captureMix: AudioMix?
+
+    var captureUid: Int = captureUid
+        private set
+
+    private var captureMix: AudioMix? = null
 
     init {
         Log.i(
@@ -71,28 +76,9 @@ internal class StandardLoopbackPolicySession(
         policyBuilder.addMix(injectionMix)
 
         if (captureUid != -1) {
-            val captureRuleBuilder = AudioMixingRule.Builder()
-                .addMixRule(AudioMixingRule.RULE_MATCH_UID, captureUid)
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                captureRuleBuilder.setTargetMixRole(AudioMixingRule.MIX_ROLE_PLAYERS)
-            }
-
-            // REMOTE_SUBMIX capture AudioRecord strictly requires 16-bit PCM integer
-            val captureFormat = AudioFormat.Builder()
-                .setSampleRate(mission.format.sampleRate)
-                .setChannelMask(mission.format.channelMask)
-                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                .build()
-
-            val mix = AudioMix.Builder(captureRuleBuilder.build())
-                .setFormat(captureFormat)
-                .setRouteFlags(AudioMix.ROUTE_FLAG_LOOP_BACK)
-                .build()
+            val mix = buildCaptureMix(captureUid)
             policyBuilder.addMix(mix)
             captureMix = mix
-        } else {
-            captureMix = null
         }
 
         policy = policyBuilder.build()
@@ -102,6 +88,63 @@ internal class StandardLoopbackPolicySession(
             throw IllegalStateException("Failed to register unified loopback audio policy: $result")
         }
         Log.i(TAG, "Registered unified loopback AudioPolicy for captureUid=$captureUid")
+    }
+
+    private fun buildCaptureMix(uid: Int): AudioMix {
+        val captureRuleBuilder = AudioMixingRule.Builder()
+            .addMixRule(AudioMixingRule.RULE_MATCH_UID, uid)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            captureRuleBuilder.setTargetMixRole(AudioMixingRule.MIX_ROLE_PLAYERS)
+        }
+
+        // REMOTE_SUBMIX capture AudioRecord strictly requires 16-bit PCM integer
+        val captureFormat = AudioFormat.Builder()
+            .setSampleRate(mission.format.sampleRate)
+            .setChannelMask(mission.format.channelMask)
+            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+            .build()
+
+        return AudioMix.Builder(captureRuleBuilder.build())
+            .setFormat(captureFormat)
+            .setRouteFlags(AudioMix.ROUTE_FLAG_LOOP_BACK)
+            .build()
+    }
+
+    fun updateCaptureUid(newUid: Int) {
+        synchronized(lock) {
+            if (captureUid != newUid) {
+                Log.i(TAG, "Updating captureUid from $captureUid to $newUid")
+
+                val oldMix = captureMix
+                if (oldMix != null) {
+                    Log.i(TAG, "Detaching old captureMix for UID $captureUid")
+                    val detachResult = policy.detachMixes(listOf(oldMix))
+                    if (detachResult != AudioManager.SUCCESS) {
+                        Log.w(TAG, "detachMixes returned status code: $detachResult")
+                    }
+                    captureMix = null
+                }
+
+                if (newUid != -1) {
+                    val newMix = buildCaptureMix(newUid)
+                    Log.i(TAG, "Attaching new captureMix for UID $newUid")
+                    val attachResult = policy.attachMixes(listOf(newMix))
+                    if (attachResult != AudioManager.SUCCESS) {
+                        Log.e(
+                            TAG,
+                            "Failed to attach new captureMix for UID $newUid: status $attachResult"
+                        )
+                    } else {
+                        captureMix = newMix
+                    }
+                }
+
+                captureUid = newUid
+            } else {
+                Log.d(TAG, "updateCaptureUid: UID is already $newUid, skipping")
+            }
+        }
     }
 
     override fun createTrack(): AudioTrack? = try {
@@ -117,7 +160,7 @@ internal class StandardLoopbackPolicySession(
         null
     }
 
-    override fun createRecord(): AudioRecord? {
+    override fun createRecord(): AudioRecord? = synchronized(lock) {
         val mix = captureMix ?: return null
         return try {
             Log.i(TAG, "Creating capture AudioRecord sink for captureUid=$captureUid...")
@@ -131,7 +174,9 @@ internal class StandardLoopbackPolicySession(
     }
 
     override fun close() {
-        Log.i(TAG, "Closing StandardLoopbackPolicySession for captureUid=$captureUid")
-        runCatching { audioManager.unregisterAudioPolicy(policy) }
+        synchronized(lock) {
+            Log.i(TAG, "Closing StandardLoopbackPolicySession for captureUid=$captureUid")
+            runCatching { audioManager.unregisterAudioPolicy(policy) }
+        }
     }
 }
