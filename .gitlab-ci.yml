@@ -135,6 +135,8 @@ stages:
   extends: .bazel_cache
   stage: build
   image: $CI_BASE_IMAGE
+  tags:
+    - saas-linux-medium-amd64
   variables:
     MISE_CONFIG_FILE: "ci/build-mise.toml"
 
@@ -291,8 +293,6 @@ build_library:service:
 build:app:
   extends: .build_base
   timeout: 90m
-  tags:
-    - saas-linux-medium-amd64
   variables:
     COMPONENT: "app"
   needs:
