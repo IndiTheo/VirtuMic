@@ -32,6 +32,7 @@ internal class StandardLoopbackPolicySession(
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val policy: AudioPolicy
     private val injectionMix: AudioMix
+    private var closed = false
 
     var captureUid: Int = captureUid
         private set
@@ -147,20 +148,24 @@ internal class StandardLoopbackPolicySession(
         }
     }
 
-    override fun createTrack(): AudioTrack? = try {
-        Log.i(TAG, "Creating injection AudioTrack source...")
-        policy.createAudioTrackSource(injectionMix).also {
-            Log.i(
-                TAG,
-                "Injection AudioTrack created successfully (sessionId=${it.audioSessionId})"
-            )
+    override fun createTrack(): AudioTrack? = synchronized(lock) {
+        if (closed) return null
+        try {
+            Log.i(TAG, "Creating injection AudioTrack source...")
+            policy.createAudioTrackSource(injectionMix).also {
+                Log.i(
+                    TAG,
+                    "Injection AudioTrack created successfully (sessionId=${it.audioSessionId})"
+                )
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to create injection AudioTrack", e)
+            null
         }
-    } catch (e: Exception) {
-        Log.e(TAG, "Failed to create injection AudioTrack", e)
-        null
     }
 
     override fun createRecord(): AudioRecord? = synchronized(lock) {
+        if (closed) return null
         val mix = captureMix ?: return null
         return try {
             Log.i(TAG, "Creating capture AudioRecord sink for captureUid=$captureUid...")
@@ -175,6 +180,8 @@ internal class StandardLoopbackPolicySession(
 
     override fun close() {
         synchronized(lock) {
+            if (closed) return
+            closed = true
             Log.i(TAG, "Closing StandardLoopbackPolicySession for captureUid=$captureUid")
             runCatching { audioManager.unregisterAudioPolicy(policy) }
         }

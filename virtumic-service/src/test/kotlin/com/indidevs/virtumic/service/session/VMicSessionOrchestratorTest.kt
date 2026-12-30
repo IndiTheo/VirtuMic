@@ -39,13 +39,11 @@ class VMicSessionOrchestratorTest {
     private val orchestrator = VMicSessionOrchestrator { null }
 
     @Test
-    fun `throws when direct playback handle is unavailable`() {
+    fun `returns null when direct playback handle is unavailable`() {
         val micId = "test_mic"
 
-        // When mic handle is null, an indicative error should be thrown - unexpected state
-        assertThrows(IllegalStateException::class.java) {
-            orchestrator.createPlayerInjectionTrack(micId)
-        }
+        // When mic handle is null, return null so a wrapping player aborts track creation
+        assertEquals(null, orchestrator.createPlayerInjectionTrack(micId))
     }
 
     @Test

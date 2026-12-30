@@ -91,20 +91,14 @@ internal class VMicSessionOrchestrator(private val engineProvider: () -> VMicEng
 
     fun getHandle(micId: String): VMicHandle? = sessions[micId]?.micHandle
 
-    private fun requireHandle(micId: String, s: Session): VMicHandle {
-        return s.micHandle ?: throw IllegalStateException(
-            "Virtual mic handle was unavailable for mic $micId"
-        )
-    }
-
     fun createPlayerInjectionTrack(micId: String): AudioTrack? {
-        val s = getOrCreateSession(micId)
+        val s = sessions[micId] ?: return null
         synchronized(s) {
+            val handle = s.micHandle ?: return null
             Log.d(
                 TAG,
                 "File streaming mode for $micId: creating manual injection AudioTrack"
             )
-            val handle = requireHandle(micId, s)
             return handle.createManualTrack()
         }
     }
@@ -114,11 +108,11 @@ internal class VMicSessionOrchestrator(private val engineProvider: () -> VMicEng
      * Stores recorded app UID and presets to ensure atomic start upon play().
      */
     fun sourceApp(micId: String, capturedAppUid: Int, isPlaying: Boolean) {
-        val s = getOrCreateSession(micId)
+        val s = sessions[micId] ?: return
         synchronized(s) {
+            val handle = s.micHandle ?: return
             s.capturedAppUid = capturedAppUid
 
-            val handle = requireHandle(micId, s)
             if (s.patches.containsKey(capturedAppUid)) {
                 Log.d(TAG, "Patch for UID $capturedAppUid in mic $micId already active")
                 if (isPlaying) {
@@ -162,9 +156,9 @@ internal class VMicSessionOrchestrator(private val engineProvider: () -> VMicEng
     fun releaseSession(micId: String) {
         val s = sessions.remove(micId) ?: return
         synchronized(s) {
-            s.closeMicHandle()
             s.mediaSession?.release()
             s.mediaSession = null
+            s.closeMicHandle()
         }
     }
 
