@@ -17,13 +17,10 @@ renovate:
       value: '{"CI_PROJECT_DIR":"$CI_PROJECT_DIR"}'
       expand: true
   cache:
-    key: "bazel-cache-$CI_COMMIT_REF_SLUG"
-    fallback_keys:
-      - "bazel-cache-main"
+    key: "renovate-main"
     paths:
-      - .bazel-cache/
       - renovate/cache/renovate/repository/
-    policy: pull-push
+    policy: pull
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
