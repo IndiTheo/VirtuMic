@@ -8,6 +8,7 @@ renovate:
     RENOVATE_AUTODISCOVER: "false"
     RENOVATE_REPOSITORIES: "$CI_PROJECT_PATH"
     MISE_CONFIG_FILE: "ci/build-mise.toml"
+    RENOVATE_CACHE_POLICY: "pull"
     RENOVATE_ALLOWED_COMMANDS: '["^bash ci/sync_bazel_lockfiles\\.sh$"]'
     # The lockfile sync script writes its logs to CI_PROJECT_DIR so they can be
     # collected as job artifacts. Renovate only passes a fixed set of environment
@@ -20,9 +21,11 @@ renovate:
     key: "renovate-main"
     paths:
       - renovate/cache/renovate/repository/
-    policy: pull
+    policy: $RENOVATE_CACHE_POLICY
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      variables:
+        RENOVATE_CACHE_POLICY: "pull-push"
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - renovate.json
