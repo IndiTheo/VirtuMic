@@ -107,6 +107,7 @@ stages:
 .service_changes: &service_changes
   - virtumic-service/**/*
   - virtumic-core/**/*  # Service depends on core
+  - virtumic-media3/**/*
   - "**/{BUILD,BUILD.bazel}"
   - "**/MODULE.bazel"
   - "ci/*.yml"
@@ -123,6 +124,7 @@ stages:
   - virtumic-app/**/*
   - virtumic-service/**/*
   - virtumic-core/**/*
+  - virtumic-media3/**/*
   - lib/privilege-hub/**/*
   - systemless-overlay-module/**/*
   - "**/{BUILD,BUILD.bazel}"

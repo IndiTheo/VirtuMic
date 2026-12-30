@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioTrack
 import android.util.Log
 import androidx.annotation.OptIn
+import androidx.media3.common.Format
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.BaseAudioProcessor
 import androidx.media3.common.audio.ChannelMixingAudioProcessor
@@ -126,9 +127,15 @@ class AudioTrackRenderersFactory(
 ) : DefaultRenderersFactory(context) {
 
     internal fun provideAudioTrack(): AudioTrack {
+        val media3Format = targetFormatProvider()?.toMedia3Format() ?: Format.Builder().build()
         return trackProvider()
-            ?: throw IllegalStateException(
-                "Failed to create virtual microphone injection AudioTrack. Local speaker fallback is prohibited."
+            ?: throw AudioSink.InitializationException(
+                "Failed to create virtual microphone injection AudioTrack." +
+                    "Local speaker fallback is prohibited.",
+                AudioTrack.STATE_UNINITIALIZED,
+                media3Format,
+                false,
+                null
             )
     }
 
