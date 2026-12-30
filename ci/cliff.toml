@@ -6,7 +6,8 @@ body = """
 {% for group, commits in commits | group_by(attribute="group") %}
 #### {{ group }}
 {% for commit in commits -%}
-- {% if commit.breaking %}**BREAKING:** {% endif %}{{ commit.message | upper_first }} - ({{ commit.id | truncate(length=7, end="") }})
+- {% if commit.breaking %}**BREAKING:** {% endif %}{{ commit.message | upper_first }} - ({{ commit.id | truncate(length=7, end="") }}){% set footer = commit.footers | filter(attribute="token", value="Release-notes") | first %}{% if footer and footer.value | trim %}
+{{ "  " }}{{ footer.value | trim | upper_first }}{% endif %}
 {% endfor -%}
 {% endfor -%}
 """

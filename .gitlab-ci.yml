@@ -99,6 +99,8 @@ stages:
   - ci/Containerfile
   - ci/.containerignore
   - ci/build-mise.toml
+  - ci/cliff.toml
+  - ci/release-mise.toml
   - ci/bazelrc.toolchains
   - .bazelversion
 
@@ -112,6 +114,8 @@ stages:
   - ci/Containerfile
   - ci/.containerignore
   - ci/build-mise.toml
+  - ci/cliff.toml
+  - ci/release-mise.toml
   - ci/bazelrc.toolchains
   - .bazelversion
 
@@ -128,6 +132,8 @@ stages:
   - ci/Containerfile
   - ci/.containerignore
   - ci/build-mise.toml
+  - ci/cliff.toml
+  - ci/release-mise.toml
   - ci/bazelrc.toolchains
   - .bazelversion
 
@@ -555,7 +561,7 @@ publish_maven:service:
 
 # --- RELEASE JOBS ---
 
-.preview_component_base:
+.preview_job_base:
   stage: preview
   image: $CI_RELEASE_IMAGE
   variables:
@@ -564,9 +570,11 @@ publish_maven:service:
     MISE_CONFIG_FILE: "ci/release-mise.toml"
   needs: []
   cache: []
+
+.preview_squash_mr:
   script:
-    - eval "$(mise activate bash --quiet)"
     - |
+      eval "$(mise activate bash --quiet)"
       if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
         git config user.name "Release Bot"
         git config user.email "release-bot@gitlab.com"
@@ -575,11 +583,16 @@ publish_maven:service:
         git reset --hard "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
         git merge --allow-unrelated-histories --squash "$FEATURE_COMMIT"
         if [ -n "${CI_MERGE_REQUEST_DESCRIPTION:-}" ]; then
-          git commit -m "$CI_MERGE_REQUEST_TITLE" -m "$CI_MERGE_REQUEST_DESCRIPTION"
+          git commit -m "${PREVIEW_SUBJECT:-${CI_MERGE_REQUEST_TITLE}}" -m "$CI_MERGE_REQUEST_DESCRIPTION"
         else
-          git commit -m "$CI_MERGE_REQUEST_TITLE"
+          git commit -m "${PREVIEW_SUBJECT:-${CI_MERGE_REQUEST_TITLE}}"
         fi
       fi
+
+.preview_component_base:
+  extends: .preview_job_base
+  script:
+    - !reference [.preview_squash_mr, script]
     - !reference [.cliff_resolve, script]
     - |
       NOTES_FILE="dist/release_notes_${COMPONENT}.md"
@@ -714,6 +727,24 @@ preview:app:
     - *skip_on_schedule  # TODO: remove after all jobs are extracted out of main CI
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes: *app_changes
+      when: manual
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: manual
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+
+# Renders a changelog against the MR's synthetic commit
+preview:generic:
+  extends: .preview_job_base
+  variables:
+    PREVIEW_SUBJECT: "feat(changelog): preview"
+  script:
+    - !reference [.preview_squash_mr, script]
+    - git-cliff --config ci/cliff.toml --tag generic-v0.0.0 HEAD^..HEAD
+  rules:
+    - *skip_on_schedule
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: ["ci/cliff.toml", "ci/cliff-resolve.gitlab-ci.yml", "ci/release-mise.toml", ".gitlab-ci.yml"]
       when: manual
     - if: $CI_PIPELINE_SOURCE == "web"
       when: manual
