@@ -22,6 +22,7 @@ import com.indidevs.virtumic.domain.repository.NotificationCustomizationConfig
 import com.indidevs.virtumic.domain.repository.SettingsRepository
 import com.indidevs.virtumic.service.model.AudioConfig
 import com.indidevs.virtumic.service.session.VMicServiceContract
+import java.util.concurrent.CancellationException
 import java.util.concurrent.ExecutionException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -172,10 +173,22 @@ class StreamingJob(
                     if (continuation.isActive) continuation.resume(Unit)
                 } catch (e: ExecutionException) {
                     val cause = e.cause ?: e
-                    Log.e(TAG, "MediaController connection failed ($logTag)", cause)
+                    if (cause is CancellationException ||
+                        cause is kotlinx.coroutines.CancellationException
+                    ) {
+                        Log.d(TAG, "MediaController connection cancelled ($logTag)")
+                    } else {
+                        Log.e(TAG, "MediaController connection failed ($logTag)", cause)
+                    }
                     if (continuation.isActive) continuation.resumeWithException(cause)
                 } catch (e: Exception) {
-                    Log.e(TAG, "Unexpected error during MediaController setup ($logTag)", e)
+                    if (e is CancellationException ||
+                        e is kotlinx.coroutines.CancellationException
+                    ) {
+                        Log.d(TAG, "MediaController setup cancelled ($logTag)")
+                    } else {
+                        Log.e(TAG, "Unexpected error during MediaController setup ($logTag)", e)
+                    }
                     if (continuation.isActive) continuation.resumeWithException(e)
                 }
             },

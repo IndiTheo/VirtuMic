@@ -28,6 +28,7 @@ import com.indidevs.virtumic.streaming.StreamingJob
 import com.indidevs.virtumic.ui.model.AppItem
 import com.indidevs.virtumic.ui.model.toAppSourceInfo
 import kotlin.Triple
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -205,6 +206,8 @@ class StartViewModel(
                 jobInstance.start(playAutomatically = uiState.value.isAutoStartEnabled)
                 currentStreamingJob = jobInstance
                 _uiState.update { it.setStreaming(enabled = true) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to start streaming", e)
                 handleStreamingError(
