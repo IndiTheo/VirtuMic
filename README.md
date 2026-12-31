@@ -180,6 +180,19 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for directions.
 - [Taming Bazel Dependency Conflicts: An Android Case Study / Taufik Amaryansyah](https://medium.com/@taufik.amary/taming-bazel-dependency-conflicts-an-android-case-study-44b7926839be)
 - [Building a Modern Android Music Player App with Bazel, Jetpack Compose, and ExoPlayer / Taufik Amaryansyah](https://medium.com/@taufik.amary/building-a-modern-android-music-player-app-with-bazel-jetpack-compose-and-exoplayer-4a70039655f2)
 
+
+## Legacy
+
+VirtuMic was born as a research and exploration project serving the first small step toward local, offline call forwarding. It's become clear that VirtuMic meets substantial demand for a feature not yet fully covered by other open source projects, especially for rootless devices. From a small POC it developed into a full-featured project that serves a purpose of its own and meets the large demand of both rooted and rootless users. Loopback microphone spoofing has been considered an impossible task for many years, and VirtuMic is an exclusive framework that makes it happen. VirtuMic is an intricate mechanism that wires different parts of basic AOSP audio framework primitives together and makes virtual mic injection look like an audio player in action. VirtuMic's ADB mode is based on a [novel approach](https://gitlab.com/IndiDevs/shellom) that allows to launch regular Android services with elevated privilege, an important requirement for the player-like experience.
+
+<a href="https://www.star-history.com/?repos=inditheo%2Fvirtumic&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=inditheo/virtumic&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=inditheo/virtumic&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=inditheo/virtumic&type=date&legend=top-left" />
+ </picture>
+</a>
+
 ## Notice
 
 - This project is an independent development and is not affiliated with,
