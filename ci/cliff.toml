@@ -9,7 +9,10 @@ body = """
 - {% if commit.breaking %}**BREAKING:** {% endif %}{{ commit.message | upper_first }} - ({{ commit.id | truncate(length=7, end="") }})
 {%- set footer = commit.footers | filter(attribute="token", value="Release-notes") | first %}
 {%- if footer and footer.value | trim %}{{ "  " }}
-{{ "  " }}> {{ footer.value | trim | upper_first }}
+{%- set notes_lines = footer.value | trim | upper_first | split(pat="\n") %}
+{%- for note_line in notes_lines %}
+{{ "  " }}> {{ note_line | trim }}{{ "  " }}
+{%- endfor %}
 {%- endif %}
 {% endfor -%}
 {% endfor -%}
